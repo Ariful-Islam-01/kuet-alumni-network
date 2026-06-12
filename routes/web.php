@@ -18,3 +18,28 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+/*
+|--------------------------------------------------------------------------
+| Role-Protected Route Scaffolding
+|--------------------------------------------------------------------------
+|
+| The following route groups are configured to protect routes based on the
+| authenticated user's role (admin, student, or alumni).
+|
+*/
+
+// Route group reserved for administrators
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    // Placeholder for admin dashboard and resource routes
+});
+
+// Route group reserved for students
+Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
+    // Placeholder for student dashboard and resource routes
+});
+
+// Route group reserved for alumni
+Route::middleware(['auth', 'alumni'])->prefix('alumni')->name('alumni.')->group(function () {
+    // Placeholder for alumni dashboard and resource routes
+});

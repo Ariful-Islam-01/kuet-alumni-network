@@ -10,6 +10,19 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
+    /**
+     * Role constants for User model.
+     */
+    public const ROLE_STUDENT = 'student';
+    public const ROLE_ALUMNI = 'alumni';
+    public const ROLE_ADMIN = 'admin';
+
+    /**
+     * Status constants for User model.
+     */
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_INACTIVE = 'inactive';
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -22,6 +35,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'status',
+        'is_verified',
     ];
 
     /**
@@ -44,6 +60,57 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_verified' => 'boolean',
         ];
+    }
+
+    /**
+     * Check if the user has the admin role.
+     *
+     * @return bool
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
+     * Check if the user has the student role.
+     *
+     * @return bool
+     */
+    public function isStudent(): bool
+    {
+        return $this->role === self::ROLE_STUDENT;
+    }
+
+    /**
+     * Check if the user has the alumni role.
+     *
+     * @return bool
+     */
+    public function isAlumni(): bool
+    {
+        return $this->role === self::ROLE_ALUMNI;
+    }
+
+    /**
+     * Check if the user is verified.
+     *
+     * @return bool
+     */
+    public function isVerified(): bool
+    {
+        return (bool) $this->is_verified;
+    }
+
+    /**
+     * Check if the user is active.
+     *
+     * @return bool
+     */
+    public function isActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
     }
 }
