@@ -1,15 +1,19 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Central dashboard router: directs authenticated users to their role-specific landing path
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth'])
+    ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -21,7 +25,7 @@ require __DIR__.'/auth.php';
 
 /*
 |--------------------------------------------------------------------------
-| Role-Protected Route Scaffolding
+| Role-Protected Routes
 |--------------------------------------------------------------------------
 |
 | The following route groups are configured to protect routes based on the
@@ -31,15 +35,20 @@ require __DIR__.'/auth.php';
 
 // Route group reserved for administrators
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    // Placeholder for admin dashboard and resource routes
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 });
 
 // Route group reserved for students
 Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
-    // Placeholder for student dashboard and resource routes
+    Route::get('/dashboard', [DashboardController::class, 'student'])->name('dashboard');
 });
 
-// Route group reserved for alumni
+// Route group reserved for alumni (verified)
 Route::middleware(['auth', 'alumni'])->prefix('alumni')->name('alumni.')->group(function () {
-    // Placeholder for alumni dashboard and resource routes
+    Route::get('/dashboard', [DashboardController::class, 'alumni'])->name('dashboard');
 });
+
+// Route for unverified alumni pending administrative review
+Route::get('/alumni/pending-verification', [DashboardController::class, 'pending'])
+    ->middleware(['auth', 'alumni'])
+    ->name('verification.pending');
