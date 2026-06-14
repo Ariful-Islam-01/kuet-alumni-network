@@ -15,7 +15,7 @@
     {{-- Logout action to allow user to sign out and log back in or use another account --}}
     <form method="POST" action="{{ route('logout') }}" class="text-center">
         @csrf
-        <button type="submit" class="btn btn-outline-secondary w-100" style="border-radius: 10px;">
+        <button type="submit" class="btn btn-outline-light w-100" style="border-radius: 10px; padding: 12px 24px;">
             {{ __('Log Out') }}
         </button>
     </form>

@@ -1,47 +1,81 @@
+{{-- Login View --}}
 <x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <h3 class="text-center mb-4 text-white fw-bold">{{ __('Sign In') }}</h3>
+
+    {{-- Session Status message block --}}
+    @if (session('status'))
+        <div class="alert alert-success bg-success bg-opacity-10 text-success border-success border-opacity-20 mb-4 small" role="alert">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    {{-- Validation Errors alert block --}}
+    @if ($errors->any())
+        <div class="alert alert-danger bg-danger bg-opacity-10 border-danger border-opacity-20 text-danger-custom mb-4 small" role="alert">
+            <ul class="mb-0 ps-3">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        {{-- Email Address input group --}}
+        <div class="mb-3">
+            <label for="email" class="form-label-custom">{{ __('Email') }}</label>
+            <input id="email" 
+                   type="email" 
+                   name="email" 
+                   value="{{ old('email') }}" 
+                   class="form-control form-control-custom @error('email') is-invalid @enderror" 
+                   required 
+                   autofocus 
+                   autocomplete="username">
+            @error('email')
+                <div class="text-danger-custom mt-1">{{ $message }}</div>
+            @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        {{-- Password input group --}}
+        <div class="mb-3">
+            <label for="password" class="form-label-custom">{{ __('Password') }}</label>
+            <input id="password" 
+                   type="password" 
+                   name="password" 
+                   class="form-control form-control-custom @error('password') is-invalid @enderror" 
+                   required 
+                   autocomplete="current-password">
+            @error('password')
+                <div class="text-danger-custom mt-1">{{ $message }}</div>
+            @enderror
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        {{-- Remember Me checkbox --}}
+        <div class="form-check mb-4">
+            <input id="remember_me" 
+                   type="checkbox" 
+                   name="remember" 
+                   class="form-check-input" 
+                   style="background-color: rgba(15, 23, 42, 0.6); border-color: rgba(255, 255, 255, 0.15);">
+            <label class="form-check-label text-secondary small" for="remember_me">
+                {{ __('Remember me') }}
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        {{-- Action Buttons & Links --}}
+        <div class="d-flex align-items-center justify-content-between">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
+                <a class="small link-custom" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif
 
-            <x-primary-button class="ms-3">
+            <button type="submit" class="btn btn-custom">
                 {{ __('Log in') }}
-            </x-primary-button>
+            </button>
         </div>
     </form>
 </x-guest-layout>
