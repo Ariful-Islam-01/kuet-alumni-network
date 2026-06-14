@@ -57,3 +57,21 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+---
+
+## MSD-01 Authentication & RBAC Completion Summary
+
+The Authentication & Role-Based Access Control (RBAC) module has been successfully implemented and validated.
+
+### Architectural Features
+1. **Database Extensions**: The `users` table is extended to support role-based user management via `role` (student, alumni, admin), `status` (active, inactive), and `is_verified` (boolean verification status for alumni) fields.
+2. **Access Control (RBAC)**: Custom middlewares enforce role boundaries:
+   - `AdminMiddleware` (alias: `admin`)
+   - `StudentMiddleware` (alias: `student`)
+   - `AlumniMiddleware` (alias: `alumni`)
+3. **Route Protection**: Routes are grouped and protected by role middleware.
+4. **Conditional Redirections**: Authenticated users are dynamically redirected to their specific dashboard based on their role. Unverified alumni are restricted to the pending verification notice page.
+5. **Admin Seeding**: A default administrator (`admin@alumni.kuet.ac.bd`) is seeded via `AdminSeeder`.
+6. **Responsive Bootstrap 5 UI**: Authentication routes (Login, Register, Reset, and Pending Verification) are styled with a clean Bootstrap 5 design including error list alerts.
+

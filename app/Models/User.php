@@ -8,6 +8,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * Class User
+ *
+ * Represents an authenticated user in the KUET Alumni Network,
+ * encapsulating role-based parameters, status flags, and verification states.
+ *
+ * @package App\Models
+ */
 class User extends Authenticatable
 {
     /**
