@@ -121,4 +121,15 @@ class User extends Authenticatable
     {
         return $this->status === self::STATUS_ACTIVE;
     }
+
+    /**
+     * Get the professional profile associated with the user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function profile(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        // Define relation: user has one profile
+        return $this->hasOne(Profile::class);
+    }
 }
