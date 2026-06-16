@@ -2,59 +2,105 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use App\Models\Profile;
+use App\Models\User;
 
+/**
+ * Class ProfileController
+ *
+ * Handles professional profile viewing, editing, and updating for KUET Alumni Network.
+ * Ensures profile is initialized safely on first access.
+ *
+ * @package App\Http\Controllers
+ */
 class ProfileController extends Controller
 {
     /**
-     * Display the user's profile form.
+     * Display the authenticated user's professional profile (Read-only view).
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\View\View
+     */
+    public function show(Request $request): View
+    {
+        $user = $request->user();
+        
+        // Retrieve or create the profile safely on first access
+        $profile = $this->getOrCreateProfile($user);
+
+        return view('profile.show', [
+            'user' => $user,
+            'profile' => $profile,
+        ]);
+    }
+
+    /**
+     * Show the form for editing the authenticated user's professional profile.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\View\View
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
-    }
-
-    /**
-     * Update the user's profile information.
-     */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
-    {
-        $request->user()->fill($request->validated());
-
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
-
-        $request->user()->save();
-
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
-    }
-
-    /**
-     * Delete the user's account.
-     */
-    public function destroy(Request $request): RedirectResponse
-    {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
         $user = $request->user();
+        
+        // Retrieve or create the profile safely on first access
+        $profile = $this->getOrCreateProfile($user);
 
-        Auth::logout();
+        return view('profile.edit', [
+            'user' => $user,
+            'profile' => $profile,
+        ]);
+    }
 
-        $user->delete();
+    /**
+     * Update the authenticated user's professional profile.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function update(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        
+        // Retrieve or create the profile safely on first access
+        $profile = $this->getOrCreateProfile($user);
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        // Validation block: validate ONLY the 11 specified professional profile fields.
+        // Do not validate photo upload yet.
+        $validated = $request->validate([
+            'phone' => ['nullable', 'string', 'max:20'],
+            'department' => ['nullable', 'string', 'max:255'],
+            'batch' => ['nullable', 'string', 'max:50'],
+            'graduation_year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
+            'company' => ['nullable', 'string', 'max:255'],
+            'designation' => ['nullable', 'string', 'max:255'],
+            'bio' => ['nullable', 'string', 'max:1000'],
+            'skills' => ['nullable', 'string', 'max:1000'],
+            'linkedin_url' => ['nullable', 'url', 'max:255'],
+            'github_url' => ['nullable', 'url', 'max:255'],
+            'address' => ['nullable', 'string', 'max:500'],
+        ]);
 
-        return Redirect::to('/');
+        // Save update changes to the profile record using Eloquent ORM
+        $profile->update($validated);
+
+        return redirect()->route('profile.show')->with('status', 'profile-updated');
+    }
+
+    /**
+     * Safely retrieves the authenticated user's profile, creating it if it does not exist.
+     * Operates without triggering events/observers for direct and predictable initialization.
+     *
+     * @param  \App\Models\User  $user
+     * @return \App\Models\Profile
+     */
+    protected function getOrCreateProfile(User $user): Profile
+    {
+        // Check if user has an associated profile record, else create it using firstOrCreate
+        return $user->profile()->firstOrCreate([]);
     }
 }
