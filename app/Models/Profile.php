@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
+
 
 /**
  * Class Profile
@@ -57,7 +59,7 @@ class Profile extends Model
     {
         // Return resolved url if profile photo is uploaded; otherwise default fallback avatar
         if ($this->profile_photo) {
-            return asset('storage/' . $this->profile_photo);
+            return Storage::disk('public')->url($this->profile_photo);
         }
 
         return asset('images/default-avatar.png');

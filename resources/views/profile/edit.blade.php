@@ -121,9 +121,29 @@
                 </div>
 
                 {{-- Edit Form --}}
-                <form action="{{ route('profile.update') }}" method="POST" class="card-body p-4 p-md-5">
+                <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="card-body p-4 p-md-5">
                     @csrf
                     @method('PATCH')
+
+                    {{-- Profile Photo Section --}}
+                    <div class="mb-5">
+                        <h4 class="section-title">{{ __('Profile Photo') }}</h4>
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <img src="{{ $profile->profile_photo_url }}" alt="{{ $user->name }}" class="profile-avatar" id="photo_preview">
+                            </div>
+                            <div class="col">
+                                <label for="profile_photo" class="form-label form-label-custom">{{ __('Choose New Photo') }}</label>
+                                <input type="file" id="profile_photo" name="profile_photo" class="form-control form-control-custom @error('profile_photo') is-invalid @enderror" accept="image/*">
+                                <div class="form-text text-muted mt-2" style="font-size: 0.8rem;">
+                                    {{ __('Supported formats: JPG, JPEG, PNG, WEBP. Max size: 2MB.') }}
+                                </div>
+                                @error('profile_photo')
+                                    <div class="invalid-feedback-custom">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
 
                     {{-- Biography Section --}}
                     <div class="mb-5">

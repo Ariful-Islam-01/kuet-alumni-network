@@ -5,13 +5,16 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\Profile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
  * Class ProfileTest
  *
  * Feature tests for Professional Profile CRUD functionality in KUET Alumni Network.
- * Verifies profile page render, automatic first-access creation, updating fields, and validation rules.
+ * Verifies profile page render, automatic first-access creation, updating fields, validation rules,
+ * and profile photo upload and deletion workflows.
  *
  * @package Tests\Feature
  */
@@ -150,5 +153,106 @@ class ProfileTest extends TestCase
         // Assert validation errors are present
         $response->assertSessionHasErrors(['linkedin_url', 'github_url', 'graduation_year']);
         $response->assertRedirect(route('profile.edit'));
+    }
+
+    /**
+     * Test that a profile photo can be successfully uploaded and stored.
+     *
+     * @return void
+     */
+    public function test_profile_photo_can_be_uploaded(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $profile = $user->profile()->firstOrCreate([]);
+
+        // Use UploadedFile::fake()->create() to bypass the local GD extension requirement
+        $photo = UploadedFile::fake()->create('profile.jpg', 500, 'image/jpeg');
+
+        $response = $this
+            ->actingAs($user)
+            ->patch(route('profile.update'), [
+                'profile_photo' => $photo,
+            ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect(route('profile.show'));
+
+        $profile->refresh();
+        $this->assertNotNull($profile->profile_photo);
+        
+        // Assert file exists in the fake storage
+        Storage::disk('public')->assertExists($profile->profile_photo);
+    }
+
+    /**
+     * Test that previous profile photo is deleted from storage when a new one is uploaded.
+     *
+     * @return void
+     */
+    public function test_old_profile_photo_is_deleted_when_replaced(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $profile = $user->profile()->firstOrCreate([]);
+
+        // Upload first photo
+        $photo1 = UploadedFile::fake()->create('photo1.jpg', 200, 'image/jpeg');
+        $this->actingAs($user)->patch(route('profile.update'), [
+            'profile_photo' => $photo1,
+        ]);
+        
+        $profile->refresh();
+        $oldPhotoPath = $profile->profile_photo;
+        Storage::disk('public')->assertExists($oldPhotoPath);
+
+        // Upload second photo to replace the first
+        $photo2 = UploadedFile::fake()->create('photo2.jpg', 300, 'image/jpeg');
+        $this->actingAs($user)->patch(route('profile.update'), [
+            'profile_photo' => $photo2,
+        ]);
+
+        $profile->refresh();
+        $newPhotoPath = $profile->profile_photo;
+
+        // Assert new photo exists, but old photo is deleted from storage
+        Storage::disk('public')->assertExists($newPhotoPath);
+        Storage::disk('public')->assertMissing($oldPhotoPath);
+    }
+
+    /**
+     * Test that profile photo validation rejects invalid extensions or oversized files.
+     *
+     * @return void
+     */
+    public function test_profile_photo_validation_rejects_invalid_files(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+
+        // 1. Test invalid file extension (e.g., pdf)
+        $invalidExtension = UploadedFile::fake()->create('document.pdf', 500, 'application/pdf');
+        $response = $this
+            ->actingAs($user)
+            ->from(route('profile.edit'))
+            ->patch(route('profile.update'), [
+                'profile_photo' => $invalidExtension,
+            ]);
+
+        $response->assertSessionHasErrors(['profile_photo']);
+
+        // 2. Test file size exceeding 2MB (e.g., 2500 KB)
+        $oversizedPhoto = UploadedFile::fake()->create('large_photo.jpg', 2500, 'image/jpeg');
+        $response = $this
+            ->actingAs($user)
+            ->from(route('profile.edit'))
+            ->patch(route('profile.update'), [
+                'profile_photo' => $oversizedPhoto,
+            ]);
+
+        $response->assertSessionHasErrors(['profile_photo']);
     }
 }
