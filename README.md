@@ -75,3 +75,35 @@ The Authentication & Role-Based Access Control (RBAC) module has been successful
 5. **Admin Seeding**: A default administrator (`admin@alumni.kuet.ac.bd`) is seeded via `AdminSeeder`.
 6. **Responsive Bootstrap 5 UI**: Authentication routes (Login, Register, Reset, and Pending Verification) are styled with a clean Bootstrap 5 design including error list alerts.
 
+---
+
+## MSD-02 Professional Profile & Alumni Verification Completion Summary
+
+The Professional Profile & Alumni Verification module has been successfully implemented and validated.
+
+### Architectural Features
+1. **Database Schema**:
+   - `profiles` table stores detailed professional and academic profiles linked to `users`.
+   - Fields: `phone`, `department`, `batch`, `graduation_year`, `company`, `designation`, `bio`, `skills`, `linkedin_url`, `github_url`, `address`, and `profile_photo`.
+2. **Automated Initialization**:
+   - Professional profile records are automatically and safely initialized on first access if not already present.
+3. **Profile Photo Storage**:
+   - Uses Laravel's `Storage` facades and helpers.
+   - Images are uploaded and stored in `storage/app/public/profile-photos`.
+   - Replaces and automatically deletes old photos when a new photo is uploaded (preserving default avatars).
+   - Dynamically resolves default fallback avatars (`images/default-avatar.png`) when no uploaded photo is present.
+4. **Profile Photo & Info Validation**:
+   - Strictly validates profile photos to allow only `jpg`, `jpeg`, `png`, `webp` formats up to 2MB.
+   - Validates proper formatting for LinkedIn and GitHub URLs, graduation years, and text lengths.
+5. **Alumni Verification Workflow**:
+   - Verification routes are restricted to authenticated administrators using the `admin` middleware.
+   - Admin dashboard includes a direct portal linking to the verification manager.
+   - List page displays all pending (unverified) alumni records with clean pagination.
+   - Details page displays read-only profile summaries alongside approval/rejection forms.
+   - Approval updates `users.is_verified = true` and rejection updates `users.is_verified = false` (preserving role and status).
+   - Profile pages conditionally display Bootstrap verification badges (`Verified Alumni` / `Pending Verification`).
+6. **Robust Test Suite**:
+   - Unit tests cover model relationships, factory configurations, and URL path accessors.
+   - Feature tests verify CRUD updates, validation restrictions, image upload workflows, file deletion on replacement, and administrative verification decisions.
+
+
