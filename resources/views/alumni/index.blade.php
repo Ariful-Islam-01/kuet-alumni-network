@@ -111,6 +111,11 @@
                                     </div>
                                 </div>
 
+                                <div class="mt-4 w-100">
+                                    <a href="{{ route('alumni.show', $user) }}" class="btn btn-outline-primary btn-sm w-100 py-2 fw-semibold" style="border-radius: 10px;">
+                                        {{ __('View Full Profile') }}
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     @endforeach

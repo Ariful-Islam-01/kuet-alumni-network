@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -32,6 +31,36 @@ class DirectoryController extends Controller
 
         return view('alumni.index', [
             'alumni' => $alumni,
+        ]);
+    }
+
+    /**
+     * Display the public profile of a verified alumni.
+     * Enforces privacy and role-based viewing rules.
+     *
+     * @param  \App\Models\User  $user
+     * @return \Illuminate\View\View
+     */
+    public function show(User $user): View
+    {
+        // Enforce that target user is an alumni
+        if (!$user->isAlumni()) {
+            abort(404, 'User is not an alumni.');
+        }
+
+        // Authorization check: Students and Alumni may only view verified alumni profiles.
+        // Admins may view all alumni profiles (verified or unverified).
+        $authUser = auth()->user();
+        if (!$authUser->isAdmin() && !$user->isVerified()) {
+            abort(403, 'Unauthorized. This profile is pending verification.');
+        }
+
+        // Initialize or fetch the profile safely
+        $profile = $user->profile()->firstOrCreate([]);
+
+        return view('alumni.show', [
+            'alumni' => $user,
+            'profile' => $profile,
         ]);
     }
 }

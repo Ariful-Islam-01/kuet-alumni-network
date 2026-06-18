@@ -22,6 +22,9 @@ Route::middleware('auth')->group(function () {
     
     // Alumni Directory
     Route::get('/alumni', [\App\Http\Controllers\DirectoryController::class, 'index'])->name('alumni.index');
+    Route::get('/alumni/{user}', [\App\Http\Controllers\DirectoryController::class, 'show'])
+        ->name('alumni.show')
+        ->whereNumber('user');
 });
 
 require __DIR__.'/auth.php';

@@ -112,4 +112,72 @@ class DirectoryTest extends TestCase
         $response->assertOk();
         $response->assertSee('No verified alumni found.');
     }
+
+    /**
+     * Test that guest users cannot access public profiles.
+     *
+     * @return void
+     */
+    public function test_guests_cannot_access_profile(): void
+    {
+        $alumni = User::factory()->create(['role' => User::ROLE_ALUMNI, 'is_verified' => true]);
+        
+        $response = $this->get(route('alumni.show', $alumni));
+        $response->assertRedirect(route('login'));
+    }
+
+    /**
+     * Test that students and alumni can only view verified profiles.
+     *
+     * @return void
+     */
+    public function test_students_and_alumni_can_only_view_verified_profiles(): void
+    {
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+        $alumniViewer = User::factory()->create(['role' => User::ROLE_ALUMNI, 'is_verified' => true]);
+        
+        $verifiedAlumni = User::factory()->create(['role' => User::ROLE_ALUMNI, 'is_verified' => true]);
+        $unverifiedAlumni = User::factory()->create(['role' => User::ROLE_ALUMNI, 'is_verified' => false]);
+
+        // Students can view verified
+        $this->actingAs($student)->get(route('alumni.show', $verifiedAlumni))->assertOk();
+        // Students cannot view unverified
+        $this->actingAs($student)->get(route('alumni.show', $unverifiedAlumni))->assertStatus(403);
+
+        // Alumni can view verified
+        $this->actingAs($alumniViewer)->get(route('alumni.show', $verifiedAlumni))->assertOk();
+        // Alumni cannot view unverified
+        $this->actingAs($alumniViewer)->get(route('alumni.show', $unverifiedAlumni))->assertStatus(403);
+    }
+
+    /**
+     * Test that administrators can view verified and unverified profiles.
+     *
+     * @return void
+     */
+    public function test_admins_can_view_all_profiles(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        
+        $verifiedAlumni = User::factory()->create(['role' => User::ROLE_ALUMNI, 'is_verified' => true]);
+        $unverifiedAlumni = User::factory()->create(['role' => User::ROLE_ALUMNI, 'is_verified' => false]);
+
+        // Admins can view verified
+        $this->actingAs($admin)->get(route('alumni.show', $verifiedAlumni))->assertOk();
+        // Admins can view unverified
+        $this->actingAs($admin)->get(route('alumni.show', $unverifiedAlumni))->assertOk();
+    }
+
+    /**
+     * Test that accessing non-alumni profiles via public profile route returns 404.
+     *
+     * @return void
+     */
+    public function test_non_alumni_profiles_return_404(): void
+    {
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+        $otherStudent = User::factory()->create(['role' => User::ROLE_STUDENT]);
+
+        $this->actingAs($student)->get(route('alumni.show', $otherStudent))->assertStatus(404);
+    }
 }
