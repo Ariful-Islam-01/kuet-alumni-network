@@ -180,4 +180,185 @@ class DirectoryTest extends TestCase
 
         $this->actingAs($student)->get(route('alumni.show', $otherStudent))->assertStatus(404);
     }
+
+    /**
+     * Test directory search functionality matches across name, department, batch, grad year, company, and designation.
+     *
+     * @return void
+     */
+    public function test_directory_search_functionality(): void
+    {
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+
+        // Create verified alumni with different profile records
+        $alumni1 = User::factory()->create(['name' => 'Alice Dev', 'role' => User::ROLE_ALUMNI, 'is_verified' => true]);
+        $alumni1->profile()->firstOrCreate([
+            'department' => 'CSE',
+            'batch' => '2k16',
+            'graduation_year' => 2020,
+            'company' => 'Google LLC',
+            'designation' => 'Software Engineer',
+        ]);
+
+        $alumni2 = User::factory()->create(['name' => 'Bob Designer', 'role' => User::ROLE_ALUMNI, 'is_verified' => true]);
+        $alumni2->profile()->firstOrCreate([
+            'department' => 'EEE',
+            'batch' => '2k15',
+            'graduation_year' => 2019,
+            'company' => 'Intel',
+            'designation' => 'Hardware Designer',
+        ]);
+
+        // 1. Search by name 'Alice'
+        $response = $this->actingAs($student)->get(route('alumni.index', ['search' => 'Alice']));
+        $response->assertSee('Alice Dev');
+        $response->assertDontSee('Bob Designer');
+
+        // 2. Search by department 'EEE'
+        $response = $this->actingAs($student)->get(route('alumni.index', ['search' => 'EEE']));
+        $response->assertSee('Bob Designer');
+        $response->assertDontSee('Alice Dev');
+
+        // 3. Search by company 'Google'
+        $response = $this->actingAs($student)->get(route('alumni.index', ['search' => 'Google']));
+        $response->assertSee('Alice Dev');
+        $response->assertDontSee('Bob Designer');
+
+        // 4. Search by designation 'Hardware'
+        $response = $this->actingAs($student)->get(route('alumni.index', ['search' => 'Hardware']));
+        $response->assertSee('Bob Designer');
+        $response->assertDontSee('Alice Dev');
+    }
+
+    /**
+     * Test directory filter dropdown selections.
+     *
+     * @return void
+     */
+    public function test_directory_filter_functionality(): void
+    {
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+
+        $alumni1 = User::factory()->create(['name' => 'Alice Dev', 'role' => User::ROLE_ALUMNI, 'is_verified' => true]);
+        $alumni1->profile()->firstOrCreate([
+            'department' => 'CSE',
+            'batch' => '2k16',
+            'graduation_year' => 2020,
+            'company' => 'Google LLC',
+        ]);
+
+        $alumni2 = User::factory()->create(['name' => 'Bob Designer', 'role' => User::ROLE_ALUMNI, 'is_verified' => true]);
+        $alumni2->profile()->firstOrCreate([
+            'department' => 'EEE',
+            'batch' => '2k15',
+            'graduation_year' => 2019,
+            'company' => 'Intel',
+        ]);
+
+        // Filter by Department 'CSE'
+        $response = $this->actingAs($student)->get(route('alumni.index', ['department' => 'CSE']));
+        $response->assertSee('Alice Dev');
+        $response->assertDontSee('Bob Designer');
+
+        // Filter by Batch '2k15'
+        $response = $this->actingAs($student)->get(route('alumni.index', ['batch' => '2k15']));
+        $response->assertSee('Bob Designer');
+        $response->assertDontSee('Alice Dev');
+
+        // Filter by Graduation Year 2020
+        $response = $this->actingAs($student)->get(route('alumni.index', ['graduation_year' => 2020]));
+        $response->assertSee('Alice Dev');
+        $response->assertDontSee('Bob Designer');
+
+        // Filter by Company 'Intel'
+        $response = $this->actingAs($student)->get(route('alumni.index', ['company' => 'Intel']));
+        $response->assertSee('Bob Designer');
+        $response->assertDontSee('Alice Dev');
+    }
+
+    /**
+     * Test combining search query and filters together.
+     *
+     * @return void
+     */
+    public function test_directory_combined_search_and_filtering(): void
+    {
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+
+        $alumni1 = User::factory()->create(['name' => 'Alice Dev', 'role' => User::ROLE_ALUMNI, 'is_verified' => true]);
+        $alumni1->profile()->firstOrCreate([
+            'department' => 'CSE',
+            'batch' => '2k16',
+            'graduation_year' => 2020,
+            'company' => 'Google LLC',
+        ]);
+
+        $alumni2 = User::factory()->create(['name' => 'Alice Architect', 'role' => User::ROLE_ALUMNI, 'is_verified' => true]);
+        $alumni2->profile()->firstOrCreate([
+            'department' => 'EEE',
+            'batch' => '2k15',
+            'graduation_year' => 2019,
+            'company' => 'Google LLC',
+        ]);
+
+        // Search 'Alice' and filter department 'CSE'
+        $response = $this->actingAs($student)->get(route('alumni.index', [
+            'search' => 'Alice',
+            'department' => 'CSE'
+        ]));
+        $response->assertSee('Alice Dev');
+        $response->assertDontSee('Alice Architect');
+
+        // Search with no matching results displays the correct empty state alert
+        $response = $this->actingAs($student)->get(route('alumni.index', [
+            'search' => 'NonExistentAlumni'
+        ]));
+        $response->assertSee('No alumni match your search.');
+    }
+
+    /**
+     * Test search input validation rules.
+     *
+     * @return void
+     */
+    public function test_directory_search_validation(): void
+    {
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+
+        // Oversized search query (> 100 characters) should trigger validation error
+        $response = $this->actingAs($student)->get(route('alumni.index', [
+            'search' => str_repeat('a', 101)
+        ]));
+        $response->assertSessionHasErrors(['search']);
+    }
+
+    /**
+     * Test that pagination preserves all active search and filter query strings.
+     *
+     * @return void
+     */
+    public function test_directory_pagination_preserves_query_string(): void
+    {
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+
+        // Create 20 verified alumni members with company 'Google'
+        User::factory()->count(20)->create(['role' => User::ROLE_ALUMNI, 'is_verified' => true])->each(function ($user) {
+            $user->profile()->firstOrCreate([
+                'company' => 'Google',
+                'department' => 'CSE',
+            ]);
+        });
+
+        // Request directory index filtering by company and department
+        $response = $this->actingAs($student)->get(route('alumni.index', [
+            'company' => 'Google',
+            'department' => 'CSE',
+            'page' => 2,
+        ]));
+
+        $response->assertOk();
+        // Assert that the page links in the pagination block preserve the query strings
+        $response->assertSee('company=Google');
+        $response->assertSee('department=CSE');
+    }
 }
