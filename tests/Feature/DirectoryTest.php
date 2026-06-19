@@ -313,7 +313,7 @@ class DirectoryTest extends TestCase
         $response = $this->actingAs($student)->get(route('alumni.index', [
             'search' => 'NonExistentAlumni'
         ]));
-        $response->assertSee('No alumni match your search.');
+        $response->assertSee('No alumni match your search criteria.');
     }
 
     /**
