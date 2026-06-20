@@ -132,4 +132,26 @@ class User extends Authenticatable
         // Define relation: user has one profile
         return $this->hasOne(Profile::class);
     }
+
+    /**
+     * Get the job postings created by this user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function jobs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        // A user can create many job postings.
+        return $this->hasMany(Job::class, 'user_id');
+    }
+
+    /**
+     * Get the job applications submitted by this user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function jobApplications(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        // A user (student) can submit many job applications.
+        return $this->hasMany(JobApplication::class, 'student_id');
+    }
 }

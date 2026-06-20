@@ -25,6 +25,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/alumni/{user}', [\App\Http\Controllers\DirectoryController::class, 'show'])
         ->name('alumni.show')
         ->whereNumber('user');
+
+    // Job & Internship Board (Future implementation placeholders)
+    Route::get('/jobs', function () { abort(501); })->name('jobs.index');
+    Route::get('/jobs/create', function () { abort(501); })->name('jobs.create');
+    Route::post('/jobs', function () { abort(501); })->name('jobs.store');
+    Route::get('/jobs/{job}', function () { abort(501); })->name('jobs.show');
+    Route::get('/jobs/{job}/edit', function () { abort(501); })->name('jobs.edit');
+    Route::match(['put', 'patch'], '/jobs/{job}', function () { abort(501); })->name('jobs.update');
+    Route::delete('/jobs/{job}', function () { abort(501); })->name('jobs.destroy');
+    Route::post('/jobs/{job}/apply', function () { abort(501); })->name('jobs.apply');
+    Route::get('/applications', function () { abort(501); })->name('applications.index');
 });
 
 require __DIR__.'/auth.php';
