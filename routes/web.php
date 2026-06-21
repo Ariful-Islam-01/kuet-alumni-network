@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -35,8 +36,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/jobs/{job}/edit', [JobController::class, 'edit'])->name('jobs.edit')->whereNumber('job');
     Route::match(['put', 'patch'], '/jobs/{job}', [JobController::class, 'update'])->name('jobs.update')->whereNumber('job');
     Route::delete('/jobs/{job}', [JobController::class, 'destroy'])->name('jobs.destroy')->whereNumber('job');
-    Route::post('/jobs/{job}/apply', function () { abort(501); })->name('jobs.apply');
-    Route::get('/applications', function () { abort(501); })->name('applications.index');
+    Route::get('/jobs/{job}/apply', [JobApplicationController::class, 'apply'])->name('jobs.apply')->whereNumber('job');
+    Route::post('/jobs/{job}/apply', [JobApplicationController::class, 'store'])->name('jobs.apply.store')->whereNumber('job');
+    Route::get('/my-applications', [JobApplicationController::class, 'myApplications'])->name('applications.my');
 });
 
 require __DIR__.'/auth.php';

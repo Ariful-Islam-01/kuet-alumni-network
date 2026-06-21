@@ -138,6 +138,33 @@
                         </div>
                     @endif
 
+                    {{-- Student Application Actions --}}
+                    @if(auth()->user()->isStudent())
+                        <div class="d-flex justify-content-center border-top pt-4 mt-4" style="border-top: 1px solid #e2e8f0 !important;">
+                            @if($job->status !== 'Open')
+                                <button class="btn btn-secondary px-5 py-3 fw-bold disabled" style="border-radius: 12px; font-size: 1rem;">
+                                    {{ __('Job Posting Closed') }}
+                                </button>
+                            @else
+                                @php
+                                    $alreadyApplied = $job->applications()->where('student_id', auth()->id())->exists();
+                                @endphp
+                                @if($alreadyApplied)
+                                    <button class="btn btn-success px-5 py-3 fw-bold disabled d-inline-flex align-items-center gap-2" style="border-radius: 12px; font-size: 1rem;">
+                                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                        </svg>
+                                        {{ __('Applied') }}
+                                    </button>
+                                @else
+                                    <a href="{{ route('jobs.apply', $job) }}" class="btn btn-primary px-5 py-3 fw-bold" style="border-radius: 12px; font-size: 1rem;" title="{{ __('Apply for this position') }}">
+                                        {{ __('Apply for this Job') }}
+                                    </a>
+                                @endif
+                            @endif
+                        </div>
+                    @endif
+
                 </div>
             </div>
 

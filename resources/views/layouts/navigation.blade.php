@@ -24,6 +24,18 @@
                         {{ __('Alumni Directory') }}
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('jobs.index') || request()->routeIs('jobs.show') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('jobs.index') }}">
+                        {{ __('Job Board') }}
+                    </a>
+                </li>
+                @if(auth()->user()->isStudent())
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('applications.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('applications.my') }}">
+                            {{ __('My Applications') }}
+                        </a>
+                    </li>
+                @endif
             </ul>
 
             <!-- Right Side Of Navbar -->
