@@ -173,4 +173,31 @@ class JobApplicationController extends Controller
 
         return redirect()->back()->with('success', 'Applicant status updated successfully.');
     }
+
+    /**
+     * Download a student's resume securely using Laravel Storage.
+     * Restricted to the student applicant or the alumni owner of the job.
+     *
+     * @param  \App\Models\JobApplication  $application
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Symfony\Component\HttpFoundation\StreamedResponse
+     */
+    public function downloadResume(JobApplication $application)
+    {
+        $user = auth()->user();
+
+        // Enforce role permission: Only the alumni owner of the job OR the student applicant can download the resume.
+        $isOwner = ($user->isAlumni() && $application->job->user_id === $user->id);
+        $isApplicant = ($user->isStudent() && $application->student_id === $user->id);
+
+        if (!$isOwner && !$isApplicant) {
+            abort(403, 'Unauthorized to download this resume.');
+        }
+
+        // Verify that the resume path exists and the file is present in Laravel public disk storage
+        if (!$application->resume_path || !Storage::disk('public')->exists($application->resume_path)) {
+            abort(404, 'Resume file not found on the server.');
+        }
+
+        return Storage::disk('public')->download($application->resume_path);
+    }
 }

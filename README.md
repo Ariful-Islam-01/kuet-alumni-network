@@ -142,3 +142,43 @@ The Alumni Directory & Advanced Search module has been successfully implemented 
 5. **Comprehensive Feature Tests**:
    - Test cases cover guest route redirections, authenticated role access, directory matching queries, 403 authorization rules, 404 boundaries, validation, and query string preservation across page views.
    - Verified that all 64 unit and feature tests pass successfully.
+
+---
+
+## MSD-04 Job & Internship Board Completion Summary
+
+The Job & Internship Board module has been successfully implemented and validated.
+
+### Architectural Features
+
+1. **Database Schema & Eloquent Models**:
+   - `jobs` table: `id`, `user_id`, `title`, `company`, `location`, `employment_type`, `job_type`, `description`, `requirements`, `application_deadline`, `status`, `created_at`, `updated_at`.
+   - `job_applications` table: `id`, `job_id`, `student_id`, `cover_letter`, `resume_path`, `status`, `created_at`, `updated_at`.
+   - Model Relationships:
+     - `User` hasMany `Job`
+     - `User` hasMany `JobApplication` (foreign key: `student_id`)
+     - `Job` belongsTo `User` (creator)
+     - `Job` hasMany `JobApplication`
+     - `JobApplication` belongsTo `Job`
+     - `JobApplication` belongsTo `User` (student)
+
+2. **Job CRUD Management**:
+   - Restricted to Alumni role for creating, updating, and deleting their own job listings.
+   - Public Job Board displays open listings only (`status = 'Open'`), sorted by creation date, and fully paginated.
+   - My Job Postings lists all jobs posted by the logged-in alumni with open/closed status indicators and quick links.
+
+3. **Job Application Workflow**:
+   - Restricted strictly to Student role. Alumni and Admins cannot submit applications.
+   - Validation constraints: cover letter is required, resume is required as a PDF and capped at 2MB.
+   - Duplicate prevention: students are restricted to only one application submission per job posting.
+   - Secure storage: resumes are stored strictly in `storage/app/public/resumes` using Laravel Storage public disk. Only the relative path is saved in the database `resume_path` column.
+   - My Applications lists the student's submissions showing Job Title, Company, Applied Date, and Status (Pending, Shortlisted, Rejected).
+
+4. **Applicant Management & Status Tracking**:
+   - Alumni owner can view a list of applicants for their own postings (student name, department, batch, secure resume download, cover letter preview, and current status).
+   - Alumni can update the application status to Pending, Shortlisted, or Rejected. Other status parameter values are rejected during validation.
+   - Download security: resume downloads are routed through a secure Laravel endpoint `/applications/{application}/resume` validating permissions and verifying file presence on disk before streaming to avoid raw server errors.
+
+5. **Test Suite**:
+   - Implemented `JobBoardTest`, `JobCRUDTest`, `JobApplicationTest`, and `ResumeDownloadTest`.
+   - All 84 test assertions covering validations, roles, workflows, relative paths, and security boundaries pass successfully.
