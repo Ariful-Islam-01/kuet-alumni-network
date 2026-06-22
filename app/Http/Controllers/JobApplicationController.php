@@ -120,4 +120,57 @@ class JobApplicationController extends Controller
             'applications' => $applications,
         ]);
     }
+
+    /**
+     * Display the list of applicants for a specific job posting.
+     * Restricted to the owner alumni.
+     *
+     * @param  \App\Models\Job  $job
+     * @return \Illuminate\View\View
+     */
+    public function applicants(Job $job): View
+    {
+        // Enforce role permission: Only alumni who posted the job can view the applicants.
+        if (!auth()->user()->isAlumni() || $job->user_id !== auth()->id()) {
+            abort(403, 'Unauthorized. You can only view applicants for your own job postings.');
+        }
+
+        // Fetch applications with eager loaded student and profile details to avoid N+1 queries.
+        $applications = JobApplication::where('job_id', $job->id)
+            ->with(['student.profile'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        return view('jobs.applicants', [
+            'job' => $job,
+            'applications' => $applications,
+        ]);
+    }
+
+    /**
+     * Update status for a specific job application.
+     * Restricted to the owner alumni.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\JobApplication  $application
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function updateStatus(Request $request, JobApplication $application): RedirectResponse
+    {
+        // Enforce role permission: Only the alumni owner of the job can update status.
+        if (!auth()->user()->isAlumni() || $application->job->user_id !== auth()->id()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        // Validate that status can only be updated to Pending, Shortlisted, or Rejected
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:Pending,Shortlisted,Rejected'],
+        ]);
+
+        $application->update([
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()->back()->with('success', 'Applicant status updated successfully.');
+    }
 }

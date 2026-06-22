@@ -39,6 +39,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/jobs/{job}/apply', [JobApplicationController::class, 'apply'])->name('jobs.apply')->whereNumber('job');
     Route::post('/jobs/{job}/apply', [JobApplicationController::class, 'store'])->name('jobs.apply.store')->whereNumber('job');
     Route::get('/my-applications', [JobApplicationController::class, 'myApplications'])->name('applications.my');
+    Route::get('/jobs/{job}/applicants', [JobApplicationController::class, 'applicants'])->name('jobs.applicants')->whereNumber('job');
+    Route::patch('/applications/{application}/status', [JobApplicationController::class, 'updateStatus'])->name('applications.status.update')->whereNumber('application');
 });
 
 require __DIR__.'/auth.php';

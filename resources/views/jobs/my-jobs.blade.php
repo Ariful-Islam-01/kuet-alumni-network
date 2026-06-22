@@ -98,6 +98,9 @@
                             
                             {{-- Edit / Delete buttons --}}
                             <div class="d-flex gap-2">
+                                <a href="{{ route('jobs.applicants', $job) }}" class="btn btn-outline-info btn-sm px-3 py-2 fw-semibold" style="border-radius: 8px;" title="{{ __('Manage applications') }}">
+                                    {{ __('Applicants') }} ({{ $job->applications()->count() }})
+                                </a>
                                 <a href="{{ route('jobs.show', $job) }}" class="btn btn-outline-secondary btn-sm px-3 py-2 fw-semibold" style="border-radius: 8px;" title="{{ __('View details') }}">
                                     {{ __('View') }}
                                 </a>
