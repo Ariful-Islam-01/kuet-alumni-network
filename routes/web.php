@@ -42,6 +42,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/jobs/{job}/applicants', [JobApplicationController::class, 'applicants'])->name('jobs.applicants')->whereNumber('job');
     Route::patch('/applications/{application}/status', [JobApplicationController::class, 'updateStatus'])->name('applications.status.update')->whereNumber('application');
     Route::get('/applications/{application}/resume', [JobApplicationController::class, 'downloadResume'])->name('applications.resume.download')->whereNumber('application');
+
+    // Mentorship Program (Future implementation placeholders)
+    Route::get('/mentorships', function () { abort(501); })->name('mentorships.index');
+    Route::get('/mentorships/apply/{mentor}', function () { abort(501); })->name('mentorships.apply')->whereNumber('mentor');
+    Route::get('/mentorships/requests', function () { abort(501); })->name('mentorships.requests');
+    Route::patch('/mentorships/{mentorship}/status', function () { abort(501); })->name('mentorships.status.update')->whereNumber('mentorship');
 });
 
 require __DIR__.'/auth.php';
