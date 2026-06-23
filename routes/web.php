@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\JobApplicationController;
+use App\Http\Controllers\MentorshipController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -45,7 +46,8 @@ Route::middleware('auth')->group(function () {
 
     // Mentorship Program (Future implementation placeholders)
     Route::get('/mentorships', function () { abort(501); })->name('mentorships.index');
-    Route::get('/mentorships/apply/{mentor}', function () { abort(501); })->name('mentorships.apply')->whereNumber('mentor');
+    Route::get('/mentorship/request/{mentor}', [MentorshipController::class, 'create'])->name('mentorships.create')->whereNumber('mentor');
+    Route::post('/mentorship/request/{mentor}', [MentorshipController::class, 'store'])->name('mentorships.store')->whereNumber('mentor');
     Route::get('/mentorships/requests', function () { abort(501); })->name('mentorships.requests');
     Route::patch('/mentorships/{mentorship}/status', function () { abort(501); })->name('mentorships.status.update')->whereNumber('mentorship');
 });

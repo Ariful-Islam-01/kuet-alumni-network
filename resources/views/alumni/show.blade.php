@@ -142,6 +142,21 @@
                 </a>
             </div>
 
+            {{-- Feedback Banners --}}
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-4 mb-4" role="alert">
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @if($errors->has('error'))
+                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-4 mb-4" role="alert">
+                    {{ $errors->first('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
             <div class="profile-card">
                 {{-- Profile Header Banner --}}
                 <div class="profile-header">
@@ -151,11 +166,18 @@
                         </div>
                         <div class="col-12 col-md text-center text-md-start">
                             <h1 class="profile-meta-title">{{ $alumni->name }}</h1>
-                            <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2 mt-2">
+                            <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2 mt-2 align-items-center">
                                 @if($alumni->isVerified())
                                     <span class="badge-verified">{{ __('Verified Alumni') }}</span>
                                 @else
                                     <span class="badge-pending">{{ __('Pending Verification') }}</span>
+                                @endif
+
+                                {{-- Mentorship Request Trigger for Students --}}
+                                @if(auth()->user()->isStudent() && $alumni->isVerified())
+                                    <a href="{{ route('mentorships.create', $alumni) }}" class="btn btn-light btn-sm fw-bold ms-md-3 text-primary shadow-sm" style="border-radius: 8px;" title="{{ __('Request mentorship from ') . $alumni->name }}">
+                                        {{ __('Request Mentorship') }}
+                                    </a>
                                 @endif
                             </div>
                         </div>

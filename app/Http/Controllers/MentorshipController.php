@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Models\Mentorship;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
+
+/**
+ * Class MentorshipController
+ *
+ * Handles creation and submission of mentorship requests.
+ * Enforces role restrictions: only students can request mentorship from verified alumni.
+ *
+ * @package App\Http\Controllers
+ */
+class MentorshipController extends Controller
+{
+    /**
+     * Show the mentorship request form for a specific verified alumni.
+     * Restricted to Students.
+     *
+     * @param  \App\Models\User  $mentor
+     * @return \Illuminate\View\View
+     */
+    public function create(User $mentor): View
+    {
+        // Enforce role permission: Only students can request mentorship
+        if (!auth()->user()->isStudent()) {
+            abort(403, 'Unauthorized. Only students can request mentorship.');
+        }
+
+        // Verify that the target mentor exists, is an alumni, and is verified
+        if (!$mentor->isAlumni() || !$mentor->isVerified()) {
+            abort(404, 'Mentor not found or is not a verified alumni.');
+        }
+
+        // Eager load the profile to show details on the form
+        $mentor->load('profile');
+
+        // Prevent duplicate active requests (Pending or Accepted)
+        $hasActiveRequest = Mentorship::where('student_id', auth()->id())
+            ->where('mentor_id', $mentor->id)
+            ->whereIn('status', ['pending', 'accepted', 'Pending', 'Accepted'])
+            ->exists();
+
+        if ($hasActiveRequest) {
+            abort(400, 'You already have an active mentorship request with this mentor.');
+        }
+
+        return view('mentorships.create', [
+            'mentor' => $mentor,
+            'profile' => $mentor->profile,
+        ]);
+    }
+
+    /**
+     * Store a new mentorship request in the database.
+     * Restricted to Students.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\User  $mentor
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function store(Request $request, User $mentor): RedirectResponse
+    {
+        // Enforce role permission: Only students can request mentorship
+        if (!auth()->user()->isStudent()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        // Verify that the target mentor exists, is an alumni, and is verified
+        if (!$mentor->isAlumni() || !$mentor->isVerified()) {
+            abort(404, 'Mentor not found or is not a verified alumni.');
+        }
+
+        // Prevent duplicate active requests (Pending or Accepted)
+        $hasActiveRequest = Mentorship::where('student_id', auth()->id())
+            ->where('mentor_id', $mentor->id)
+            ->whereIn('status', ['pending', 'accepted', 'Pending', 'Accepted'])
+            ->exists();
+
+        if ($hasActiveRequest) {
+            return redirect()->route('alumni.show', $mentor)->withErrors([
+                'error' => 'You already have an active mentorship request with this mentor.'
+            ]);
+        }
+
+        // Validate the message (required text with maximum length of 1000 characters)
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:1000'],
+        ]);
+
+        // Create the mentorship request record
+        Mentorship::create([
+            'student_id' => auth()->id(),
+            'mentor_id' => $mentor->id,
+            'message' => $validated['message'],
+            'status' => 'pending',
+        ]);
+
+        return redirect()->route('alumni.show', $mentor)->with('success', 'Mentorship request submitted successfully.');
+    }
+}
