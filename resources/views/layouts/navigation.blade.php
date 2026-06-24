@@ -41,6 +41,18 @@
                         </a>
                     </li>
                 @endif
+                @if(auth()->user()->isAlumni() && auth()->user()->isVerified())
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('mentorships.incoming') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('mentorships.incoming') }}">
+                            {{ __('Mentorship Requests') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('mentorships.mentees') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('mentorships.mentees') }}">
+                            {{ __('Active Mentees') }}
+                        </a>
+                    </li>
+                @endif
             </ul>
 
             <!-- Right Side Of Navbar -->

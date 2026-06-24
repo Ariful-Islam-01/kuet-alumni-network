@@ -49,8 +49,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/mentorship/request/{mentor}', [MentorshipController::class, 'create'])->name('mentorships.create')->whereNumber('mentor');
     Route::post('/mentorship/request/{mentor}', [MentorshipController::class, 'store'])->name('mentorships.store')->whereNumber('mentor');
     Route::get('/my-mentorships', [MentorshipController::class, 'myRequests'])->name('mentorships.my');
-    Route::get('/mentorships/requests', function () { abort(501); })->name('mentorships.requests');
-    Route::patch('/mentorships/{mentorship}/status', function () { abort(501); })->name('mentorships.status.update')->whereNumber('mentorship');
+    Route::get('/mentor/requests', [MentorshipController::class, 'incomingRequests'])->name('mentorships.incoming');
+    Route::get('/mentor/mentees', [MentorshipController::class, 'activeMentees'])->name('mentorships.mentees');
+    Route::patch('/mentorship/{mentorship}/status', [MentorshipController::class, 'updateStatus'])->name('mentorships.status.update')->whereNumber('mentorship');
 });
 
 require __DIR__.'/auth.php';

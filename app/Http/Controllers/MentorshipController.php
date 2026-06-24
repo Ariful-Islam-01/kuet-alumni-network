@@ -130,4 +130,91 @@ class MentorshipController extends Controller
             'requests' => $requests,
         ]);
     }
+
+    /**
+     * Display the incoming mentorship requests sent to the authenticated verified alumni.
+     * Restricted to verified Alumni.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function incomingRequests(): View
+    {
+        $user = auth()->user();
+
+        // Enforce role permission: Only verified alumni can access mentorship requests addressed to them.
+        if (!$user->isAlumni() || !$user->isVerified()) {
+            abort(403, 'Unauthorized. Only verified alumni can manage mentorship requests.');
+        }
+
+        // Query incoming mentorship requests addressed to the alumni, ordered by newest first.
+        // Eager load the student user and their profile to prevent N+1 queries.
+        $requests = Mentorship::where('mentor_id', $user->id)
+            ->with(['student.profile'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        return view('mentorships.incoming', [
+            'requests' => $requests,
+        ]);
+    }
+
+    /**
+     * Update the status of a specific mentorship request.
+     * Restricted to the owner alumni of the request.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Mentorship  $mentorship
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function updateStatus(Request $request, Mentorship $mentorship): RedirectResponse
+    {
+        $user = auth()->user();
+
+        // Enforce role permission: Only the verified alumni who is the mentor of this request can manage it.
+        if (!$user->isAlumni() || !$user->isVerified() || $mentorship->mentor_id !== $user->id) {
+            abort(403, 'Unauthorized.');
+        }
+
+        // Validate that status can only be updated to Pending, Accepted, or Rejected (case-insensitive in input)
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:Pending,Accepted,Rejected,pending,accepted,rejected'],
+        ]);
+
+        // Normalize status to lowercase before database save
+        $normalizedStatus = strtolower($validated['status']);
+
+        $mentorship->update([
+            'status' => $normalizedStatus,
+        ]);
+
+        return redirect()->back()->with('success', 'Mentorship request status updated successfully.');
+    }
+
+    /**
+     * Display a listing of the active mentees (Accepted mentorship requests).
+     * Restricted to verified Alumni.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function activeMentees(): View
+    {
+        $user = auth()->user();
+
+        // Enforce role permission: Only verified alumni can view their active mentees list.
+        if (!$user->isAlumni() || !$user->isVerified()) {
+            abort(403, 'Unauthorized. Only verified alumni can access this page.');
+        }
+
+        // Query active mentorship connections (status = 'accepted'), ordered by newest first.
+        // Eager load the student user and their profile details.
+        $mentees = Mentorship::where('mentor_id', $user->id)
+            ->where('status', 'accepted')
+            ->with(['student.profile'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        return view('mentorships.active-mentees', [
+            'mentees' => $mentees,
+        ]);
+    }
 }
