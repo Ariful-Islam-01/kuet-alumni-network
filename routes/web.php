@@ -48,6 +48,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/mentorships', function () { abort(501); })->name('mentorships.index');
     Route::get('/mentorship/request/{mentor}', [MentorshipController::class, 'create'])->name('mentorships.create')->whereNumber('mentor');
     Route::post('/mentorship/request/{mentor}', [MentorshipController::class, 'store'])->name('mentorships.store')->whereNumber('mentor');
+    Route::get('/my-mentorships', [MentorshipController::class, 'myRequests'])->name('mentorships.my');
     Route::get('/mentorships/requests', function () { abort(501); })->name('mentorships.requests');
     Route::patch('/mentorships/{mentorship}/status', function () { abort(501); })->name('mentorships.status.update')->whereNumber('mentorship');
 });

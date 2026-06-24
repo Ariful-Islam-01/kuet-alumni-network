@@ -35,6 +35,11 @@
                             {{ __('My Applications') }}
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('mentorships.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('mentorships.my') }}">
+                            {{ __('My Mentorships') }}
+                        </a>
+                    </li>
                 @endif
             </ul>
 

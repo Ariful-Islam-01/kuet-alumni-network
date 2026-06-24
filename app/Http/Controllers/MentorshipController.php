@@ -103,4 +103,31 @@ class MentorshipController extends Controller
 
         return redirect()->route('alumni.show', $mentor)->with('success', 'Mentorship request submitted successfully.');
     }
+
+    /**
+     * Display a listing of mentorship requests submitted by the authenticated student.
+     * Restricted to Students.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function myRequests(): View
+    {
+        $user = auth()->user();
+
+        // Enforce role permission: Only authenticated students can access this page
+        if (!$user->isStudent()) {
+            abort(403, 'Unauthorized. Only students can view their mentorship requests.');
+        }
+
+        // Query mentorship requests submitted by the student, ordered by newest first.
+        // Eager load the mentor user and their profile to avoid N+1 queries.
+        $requests = Mentorship::where('student_id', $user->id)
+            ->with(['mentor.profile'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        return view('mentorships.my-requests', [
+            'requests' => $requests,
+        ]);
+    }
 }
