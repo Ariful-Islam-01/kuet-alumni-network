@@ -182,3 +182,40 @@ The Job & Internship Board module has been successfully implemented and validate
 5. **Test Suite**:
    - Implemented `JobBoardTest`, `JobCRUDTest`, `JobApplicationTest`, and `ResumeDownloadTest`.
    - All 84 test assertions covering validations, roles, workflows, relative paths, and security boundaries pass successfully.
+
+---
+
+## MSD-05 Mentorship Program Completion Summary
+
+The Mentorship Program module has been successfully implemented and validated.
+
+### Architectural Features
+
+1. **Database Schema & Eloquent Models**:
+   - `mentorships` table: `id`, `student_id`, `mentor_id`, `message`, `status`, `created_at`, `updated_at`.
+   - Model Relationships:
+     - `User` hasMany `Mentorship` (as student, via `student_id`)
+     - `User` hasMany `Mentorship` (as mentor, via `mentor_id`)
+     - `Mentorship` belongsTo `User` (as student)
+     - `Mentorship` belongsTo `User` (as mentor)
+
+2. **Mentorship Request Creation**:
+   - Students can request mentorship from verified alumni. Requests start from the existing public alumni profile page, which features a "Request Mentorship" button.
+   - Validation constraints: Message is required and limited to a maximum of 1000 characters. Target mentor must be verified and have the Alumni role.
+   - Duplicate request protection: Allows only one active mentorship request (Pending or Accepted) per student-mentor pair. If the previous request is Rejected, the student can submit a new request.
+
+3. **Student Mentorship Dashboard**:
+   - Accessible only by authenticated students via `/my-mentorships`.
+   - Displays mentor details (Name, Department, Company), Request Date, and Current Status (Pending, Accepted, Rejected) in a read-only tag.
+   - Requests are sorted in descending order (newest first). Shows a friendly empty state message when no requests have been made.
+
+4. **Alumni Mentorship Management & Active Mentees**:
+   - Verified alumni can manage requests addressed to themselves via `/mentor/requests` and view their active connections via `/mentor/mentees`.
+   - Mentors can Accept or Reject incoming requests. Status updates are validated to accept only `Pending`, `Accepted`, or `Rejected` values.
+   - Active mentees list displays only accepted mentorship connections showing student details and connected date.
+   - Cross-access prevention: Mentors can only view and manage requests addressed to themselves.
+
+5. **Test Suite**:
+   - Implemented `MentorshipFoundationTest`, `MentorshipRequestTest`, `StudentMentorshipDashboardTest`, and `AlumniMentorshipManagementTest`.
+   - All 99 test assertions covering migrations, Eloquent relationships, roles, validations, dashboards, status updates, and security boundaries pass successfully.
+
