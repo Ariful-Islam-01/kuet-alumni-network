@@ -52,6 +52,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/mentor/requests', [MentorshipController::class, 'incomingRequests'])->name('mentorships.incoming');
     Route::get('/mentor/mentees', [MentorshipController::class, 'activeMentees'])->name('mentorships.mentees');
     Route::patch('/mentorship/{mentorship}/status', [MentorshipController::class, 'updateStatus'])->name('mentorships.status.update')->whereNumber('mentorship');
+
+    // Event Management & Registration (Future implementation placeholders)
+    Route::get('/events', function () { abort(501); })->name('events.index');
+    Route::get('/events/create', function () { abort(501); })->name('events.create');
+    Route::post('/events', function () { abort(501); })->name('events.store');
+    Route::get('/events/{event}', function () { abort(501); })->name('events.show')->whereNumber('event');
+    Route::get('/events/{event}/edit', function () { abort(501); })->name('events.edit')->whereNumber('event');
+    Route::match(['put', 'patch'], '/events/{event}', function () { abort(501); })->name('events.update')->whereNumber('event');
+    Route::delete('/events/{event}', function () { abort(501); })->name('events.destroy')->whereNumber('event');
+    Route::post('/events/{event}/register', function () { abort(501); })->name('events.register')->whereNumber('event');
+    Route::delete('/events/{event}/unregister', function () { abort(501); })->name('events.unregister')->whereNumber('event');
+    Route::get('/my-events', function () { abort(501); })->name('events.my');
+    Route::get('/events/managed', function () { abort(501); })->name('events.managed');
+    Route::get('/events/{event}/attendees', function () { abort(501); })->name('events.attendees')->whereNumber('event');
 });
 
 require __DIR__.'/auth.php';

@@ -176,4 +176,26 @@ class User extends Authenticatable
         // A user (alumni/mentor) can receive multiple mentorship applications.
         return $this->hasMany(Mentorship::class, 'mentor_id');
     }
+
+    /**
+     * Get the events created by this user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function events(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        // A user can create many events.
+        return $this->hasMany(Event::class, 'user_id');
+    }
+
+    /**
+     * Get the event registrations submitted by this user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function eventRegistrations(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        // A user can register for many events.
+        return $this->hasMany(EventRegistration::class, 'user_id');
+    }
 }
