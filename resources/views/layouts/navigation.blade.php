@@ -29,6 +29,11 @@
                         {{ __('Job Board') }}
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('events.index') || request()->routeIs('events.show') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('events.index') }}">
+                        {{ __('Events') }}
+                    </a>
+                </li>
                 @if(auth()->user()->isStudent())
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('applications.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('applications.my') }}">
@@ -50,6 +55,13 @@
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('mentorships.mentees') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('mentorships.mentees') }}">
                             {{ __('Active Mentees') }}
+                        </a>
+                    </li>
+                @endif
+                @if((auth()->user()->isAlumni() && auth()->user()->isVerified()) || auth()->user()->isAdmin())
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('events.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('events.my') }}">
+                            {{ __('My Events') }}
                         </a>
                     </li>
                 @endif

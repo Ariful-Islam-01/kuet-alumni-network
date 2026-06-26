@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\MentorshipController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -54,16 +55,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/mentorship/{mentorship}/status', [MentorshipController::class, 'updateStatus'])->name('mentorships.status.update')->whereNumber('mentorship');
 
     // Event Management & Registration (Future implementation placeholders)
-    Route::get('/events', function () { abort(501); })->name('events.index');
-    Route::get('/events/create', function () { abort(501); })->name('events.create');
-    Route::post('/events', function () { abort(501); })->name('events.store');
-    Route::get('/events/{event}', function () { abort(501); })->name('events.show')->whereNumber('event');
-    Route::get('/events/{event}/edit', function () { abort(501); })->name('events.edit')->whereNumber('event');
-    Route::match(['put', 'patch'], '/events/{event}', function () { abort(501); })->name('events.update')->whereNumber('event');
-    Route::delete('/events/{event}', function () { abort(501); })->name('events.destroy')->whereNumber('event');
+    Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    Route::get('/events/create', [EventController::class, 'create'])->name('events.create');
+    Route::post('/events', [EventController::class, 'store'])->name('events.store');
+    Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show')->whereNumber('event');
+    Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('events.edit')->whereNumber('event');
+    Route::match(['put', 'patch'], '/events/{event}', [EventController::class, 'update'])->name('events.update')->whereNumber('event');
+    Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy')->whereNumber('event');
     Route::post('/events/{event}/register', function () { abort(501); })->name('events.register')->whereNumber('event');
     Route::delete('/events/{event}/unregister', function () { abort(501); })->name('events.unregister')->whereNumber('event');
-    Route::get('/my-events', function () { abort(501); })->name('events.my');
+    Route::get('/my-events', [EventController::class, 'myEvents'])->name('events.my');
     Route::get('/events/managed', function () { abort(501); })->name('events.managed');
     Route::get('/events/{event}/attendees', function () { abort(501); })->name('events.attendees')->whereNumber('event');
 });
