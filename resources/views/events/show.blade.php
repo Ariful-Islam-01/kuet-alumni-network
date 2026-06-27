@@ -76,6 +76,21 @@
                 </a>
             </div>
 
+            {{-- Feedback Alerts --}}
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-4 mb-4" role="alert">
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
+            @if($errors->has('error'))
+                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-4 mb-4" role="alert">
+                    {{ $errors->first('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
             {{-- Event Details Card --}}
             <div class="details-card">
                 {{-- Event Banner Image --}}
@@ -144,6 +159,56 @@
                             <div class="mb-3">
                                 <div class="meta-label">{{ __('Registration Deadline') }}</div>
                                 <div class="meta-value">{{ $event->registration_deadline->format('F d, Y \a\t h:i A') }}</div>
+                            </div>
+
+                            {{-- Registration Actions Block --}}
+                            <div class="pt-3">
+                                @php
+                                    $user = auth()->user();
+                                    $isRegistered = $event->registrations()->where('user_id', $user->id)->exists();
+                                    $deadlinePassed = now()->greaterThanOrEqualTo($event->registration_deadline);
+                                    $isFull = $event->registrations()->count() >= $event->capacity;
+                                @endphp
+
+                                @if($user->isAdmin())
+                                    <button class="btn btn-secondary w-100 fw-semibold py-2.5" disabled style="border-radius: 8px;">
+                                        {{ __('Administrator View') }}
+                                    </button>
+                                @elseif($event->user_id === $user->id)
+                                    <button class="btn btn-outline-primary w-100 fw-semibold py-2.5" disabled style="border-radius: 8px;">
+                                        {{ __('Organizer') }}
+                                    </button>
+                                @elseif($event->status === 'Completed')
+                                    <button class="btn btn-secondary w-100 fw-semibold py-2.5" disabled style="border-radius: 8px;">
+                                        {{ __('Completed') }}
+                                    </button>
+                                @elseif($event->status === 'Cancelled')
+                                    <button class="btn btn-danger w-100 fw-semibold py-2.5" disabled style="border-radius: 8px;">
+                                        {{ __('Cancelled') }}
+                                    </button>
+                                @elseif($isRegistered)
+                                    <button class="btn btn-success w-100 fw-semibold py-2.5" disabled style="border-radius: 8px;">
+                                        <svg class="me-1" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: inline-block; vertical-align: -2px;">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        {{ __('Registered') }}
+                                    </button>
+                                @elseif($deadlinePassed)
+                                    <button class="btn bg-danger-subtle text-danger border border-danger-subtle w-100 fw-semibold py-2.5" disabled style="border-radius: 8px;">
+                                        {{ __('Registration Closed') }}
+                                    </button>
+                                @elseif($isFull)
+                                    <button class="btn bg-warning-subtle text-warning border border-warning-subtle w-100 fw-semibold py-2.5" disabled style="border-radius: 8px;">
+                                        {{ __('Event Full') }}
+                                    </button>
+                                @else
+                                    <form action="{{ route('events.register', $event) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn btn-primary w-100 fw-semibold py-2.5 shadow-sm" style="border-radius: 8px;">
+                                            {{ __('Register') }}
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </div>
                     </div>

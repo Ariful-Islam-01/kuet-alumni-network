@@ -65,6 +65,13 @@
                         </a>
                     </li>
                 @endif
+                @if(auth()->user()->isStudent() || (auth()->user()->isAlumni() && auth()->user()->isVerified()))
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('registrations.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('registrations.my') }}">
+                            {{ __('My Registrations') }}
+                        </a>
+                    </li>
+                @endif
             </ul>
 
             <!-- Right Side Of Navbar -->
