@@ -253,4 +253,45 @@ class EventController extends Controller
             'events' => $events,
         ]);
     }
+
+    /**
+     * Display a listing of participants registered for the specified event.
+     * Restricted to the event organizer owner or Administrators.
+     *
+     * @param  \App\Models\Event  $event
+     * @return \Illuminate\View\View
+     */
+    public function participants(Event $event): View
+    {
+        $user = auth()->user();
+
+        // 1. Role validation: Students cannot view participants list.
+        if ($user->isStudent()) {
+            abort(403, 'Unauthorized. Students cannot view the event participants list.');
+        }
+
+        // 2. Verified Alumni: May view participants of ONLY their own events.
+        if (!$user->isAdmin() && $event->user_id !== $user->id) {
+            abort(403, 'Unauthorized. You cannot view participants of another organizer\'s event.');
+        }
+
+        // 3. Query participants using existing EventRegistration model and eager load profile relationships
+        $registrations = $event->registrations()
+            ->with(['user.profile'])
+            ->orderBy('created_at', 'asc')
+            ->paginate(20);
+
+        // Calculate dynamic summary stats
+        $totalRegistrations = $event->registrations()->count();
+        $capacity = $event->capacity;
+        $remainingSeats = max(0, $capacity - $totalRegistrations);
+
+        return view('events.participants', [
+            'event' => $event,
+            'registrations' => $registrations,
+            'totalRegistrations' => $totalRegistrations,
+            'capacity' => $capacity,
+            'remainingSeats' => $remainingSeats,
+        ]);
+    }
 }

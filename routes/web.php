@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/events/{event}/unregister', function () { abort(501); })->name('events.unregister')->whereNumber('event');
     Route::get('/my-events', [EventController::class, 'myEvents'])->name('events.my');
     Route::get('/my-event-registrations', [EventRegistrationController::class, 'myRegistrations'])->name('registrations.my');
+    Route::get('/events/{event}/participants', [EventController::class, 'participants'])->name('events.participants')->whereNumber('event');
     Route::get('/events/managed', function () { abort(501); })->name('events.managed');
     Route::get('/events/{event}/attendees', function () { abort(501); })->name('events.attendees')->whereNumber('event');
 });

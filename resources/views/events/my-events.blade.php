@@ -76,6 +76,9 @@
                                             <a href="{{ route('events.show', $event) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('View event details') }}">
                                                 {{ __('View') }}
                                             </a>
+                                            <a href="{{ route('events.participants', $event) }}" class="btn btn-sm btn-outline-info" title="{{ __('Manage participants') }}">
+                                                {{ __('Participants') }}
+                                            </a>
                                             <a href="{{ route('events.edit', $event) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Edit event details') }}">
                                                 {{ __('Edit') }}
                                             </a>
