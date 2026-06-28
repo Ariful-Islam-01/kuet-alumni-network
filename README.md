@@ -219,3 +219,51 @@ The Mentorship Program module has been successfully implemented and validated.
    - Implemented `MentorshipFoundationTest`, `MentorshipRequestTest`, `StudentMentorshipDashboardTest`, and `AlumniMentorshipManagementTest`.
    - All 99 test assertions covering migrations, Eloquent relationships, roles, validations, dashboards, status updates, and security boundaries pass successfully.
 
+---
+
+## MSD-06 Event Management & Registration Completion Summary
+
+The Event Management & Registration module has been successfully implemented and validated.
+
+### Implemented Features & Architectural Details
+
+1. **Database Schema & Eloquent Models**:
+   - `events` table: `id`, `user_id`, `title`, `description`, `venue`, `event_date`, `registration_deadline`, `capacity`, `status` (Upcoming, Completed, Cancelled), `banner_image` (relative file storage path string), `created_at`, `updated_at`.
+   - `event_registrations` table: `id`, `event_id`, `user_id`, `created_at`, `updated_at`.
+   - Model Relationships:
+     - `User` hasMany `Event` (as organizer)
+     - `Event` belongsTo `User` (as organizer)
+     - `Event` hasMany `EventRegistration`
+     - `EventRegistration` belongsTo `Event`
+     - `EventRegistration` belongsTo `User` (registrant student/alumni)
+     - `User` hasMany `EventRegistration` (registrant connections)
+
+2. **Event CRUD & Banner Uploads**:
+   - Authorized verified Alumni and Administrators can create, view, edit, update, and delete events.
+   - Public listing (`/events`) lists Upcoming events sorted by date ascending.
+   - Details page (`/events/{event}`) displays descriptions, logistics, and registration options.
+   - Managed panel (`/my-events`) lists only the organizer's own created events.
+   - Secure File Upload: Banner images are uploaded to `storage/app/public/event-banners` with relative paths stored in the database. Updating or deleting an event automatically purges the old banner file from storage disk.
+
+3. **Role Permissions**:
+   - **Students**: Can register for events, view own registrations, and cannot access event management or participant lists.
+   - **Verified Alumni**: Can create and manage own events, view participants of own events, register for events created by other users, and cannot register for their own events.
+   - **Administrators**: Can create and manage any event in the system, view participants of any event, and cannot register for events.
+   - **Guests**: Redirected to the login page for all event interactions.
+
+4. **Registration Rules**:
+   - User is logged in and authorized.
+   - Event status is `Upcoming`.
+   - Registration deadline has not passed.
+   - Capacity has not been filled.
+   - User has not already registered (duplicate prevention).
+   - User is not the organizer.
+
+5. **Participant Management**:
+   - Organizers can view participant lists for their own events. Administrators can view lists for all events.
+   - Renders a clean grid displaying registrant profile attributes: Name, Department, Batch, Email, and Registration Date.
+   - Displays a dynamic summary header highlighting: `Total Registrations`, `Capacity`, and `Remaining Seats`.
+
+6. **Test Suite**:
+   - Implemented `EventFoundationTest`, `EventCRUDTest`, `EventRegistrationTest`, and `EventParticipantManagementTest`.
+   - All 117 test assertions covering roles, validations, storage file replacements, business checks, and dashboard sortings pass successfully.
