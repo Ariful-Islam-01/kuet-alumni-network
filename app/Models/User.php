@@ -198,4 +198,15 @@ class User extends Authenticatable
         // A user can register for many events.
         return $this->hasMany(EventRegistration::class, 'user_id');
     }
+
+    /**
+     * Get the knowledge posts created by this user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function knowledgePosts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        // A user can create many knowledge posts.
+        return $this->hasMany(KnowledgePost::class, 'user_id');
+    }
 }
