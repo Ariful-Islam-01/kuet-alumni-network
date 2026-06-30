@@ -65,6 +65,13 @@
                         </a>
                     </li>
                 @endif
+                @if(auth()->user()->isAlumni() && auth()->user()->isVerified())
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('knowledge.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('knowledge.my') }}">
+                            {{ __('My Knowledge') }}
+                        </a>
+                    </li>
+                @endif
                 @if(auth()->user()->isStudent() || (auth()->user()->isAlumni() && auth()->user()->isVerified()))
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('registrations.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('registrations.my') }}">

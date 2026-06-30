@@ -1,0 +1,212 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\KnowledgePost;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
+
+/**
+ * Class KnowledgePostController
+ *
+ * Handles creation, validation, storage, modification, and deletion of knowledge posts.
+ * Restricts access to verified Alumni.
+ *
+ * @package App\Http\Controllers
+ */
+class KnowledgePostController extends Controller
+{
+    /**
+     * Show the form for creating a new post.
+     * Restricted to verified Alumni.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function create(): View
+    {
+        $user = auth()->user();
+
+        // Enforce verified alumni authorization
+        if (!($user->isAlumni() && $user->isVerified())) {
+            abort(403, 'Unauthorized. Only verified alumni can publish posts.');
+        }
+
+        return view('knowledge.create');
+    }
+
+    /**
+     * Store a newly created post in storage.
+     * Restricted to verified Alumni.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $user = auth()->user();
+
+        // Enforce verified alumni authorization
+        if (!($user->isAlumni() && $user->isVerified())) {
+            abort(403, 'Unauthorized.');
+        }
+
+        // Validate form attributes
+        $validated = $request->validate([
+            'category' => ['required', 'string', 'in:Career,Interview,Success Story,University Notice'],
+            'title' => ['required', 'string', 'max:255'],
+            'content' => ['required', 'string'],
+            'status' => ['required', 'string', 'in:Draft,Published,Archived'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        // Upload and store post thumbnail image if present
+        $thumbnailPath = null;
+        if ($request->hasFile('thumbnail')) {
+            $thumbnailPath = $request->file('thumbnail')->store('knowledge-thumbnails', 'public');
+        }
+
+        KnowledgePost::create([
+            'user_id' => $user->id,
+            'category' => $validated['category'],
+            'title' => $validated['title'],
+            'content' => $validated['content'],
+            'thumbnail' => $thumbnailPath,
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()->route('knowledge.my')->with('success', 'Knowledge post created successfully.');
+    }
+
+    /**
+     * Show the form for editing the specified post.
+     * Restricted to post author verified alumni.
+     *
+     * @param  \App\Models\KnowledgePost  $knowledgePost
+     * @return \Illuminate\View\View
+     */
+    public function edit(KnowledgePost $knowledgePost): View
+    {
+        $user = auth()->user();
+
+        // Enforce verified alumni role
+        if (!($user->isAlumni() && $user->isVerified())) {
+            abort(403, 'Unauthorized.');
+        }
+
+        // Author ownership restriction
+        if ($knowledgePost->user_id !== $user->id) {
+            abort(403, 'Unauthorized. You cannot edit another author\'s post.');
+        }
+
+        return view('knowledge.edit', [
+            'post' => $knowledgePost,
+        ]);
+    }
+
+    /**
+     * Update the specified post in storage.
+     * Restricted to post author verified alumni.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\KnowledgePost  $knowledgePost
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function update(Request $request, KnowledgePost $knowledgePost): RedirectResponse
+    {
+        $user = auth()->user();
+
+        // Enforce verified alumni role
+        if (!($user->isAlumni() && $user->isVerified())) {
+            abort(403, 'Unauthorized.');
+        }
+
+        // Author ownership restriction
+        if ($knowledgePost->user_id !== $user->id) {
+            abort(403, 'Unauthorized.');
+        }
+
+        // Validate updated attributes
+        $validated = $request->validate([
+            'category' => ['required', 'string', 'in:Career,Interview,Success Story,University Notice'],
+            'title' => ['required', 'string', 'max:255'],
+            'content' => ['required', 'string'],
+            'status' => ['required', 'string', 'in:Draft,Published,Archived'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        // If a new thumbnail is uploaded, delete the old file first and store new
+        if ($request->hasFile('thumbnail')) {
+            if ($knowledgePost->thumbnail) {
+                Storage::disk('public')->delete($knowledgePost->thumbnail);
+            }
+            $knowledgePost->thumbnail = $request->file('thumbnail')->store('knowledge-thumbnails', 'public');
+        }
+
+        $knowledgePost->update([
+            'category' => $validated['category'],
+            'title' => $validated['title'],
+            'content' => $validated['content'],
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()->route('knowledge.my')->with('success', 'Knowledge post updated successfully.');
+    }
+
+    /**
+     * Remove the specified post from storage.
+     * Restricted to post author verified alumni.
+     *
+     * @param  \App\Models\KnowledgePost  $knowledgePost
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function destroy(KnowledgePost $knowledgePost): RedirectResponse
+    {
+        $user = auth()->user();
+
+        // Enforce verified alumni role
+        if (!($user->isAlumni() && $user->isVerified())) {
+            abort(403, 'Unauthorized.');
+        }
+
+        // Author ownership restriction
+        if ($knowledgePost->user_id !== $user->id) {
+            abort(403, 'Unauthorized.');
+        }
+
+        // Purge thumbnail file from disk if it exists
+        if ($knowledgePost->thumbnail) {
+            Storage::disk('public')->delete($knowledgePost->thumbnail);
+        }
+
+        $knowledgePost->delete();
+
+        return redirect()->route('knowledge.my')->with('success', 'Knowledge post deleted successfully.');
+    }
+
+    /**
+     * Display a listing of knowledge posts written by the logged-in author.
+     * Restricted to verified Alumni.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function myKnowledge(): View
+    {
+        $user = auth()->user();
+
+        // Enforce verified alumni role
+        if (!($user->isAlumni() && $user->isVerified())) {
+            abort(403, 'Unauthorized. Only verified alumni can view their written posts.');
+        }
+
+        // Retrieve only own posts, newest first
+        $posts = KnowledgePost::where('user_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->paginate(12);
+
+        return view('knowledge.my-knowledge', [
+            'posts' => $posts,
+        ]);
+    }
+}

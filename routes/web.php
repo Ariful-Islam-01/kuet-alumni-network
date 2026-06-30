@@ -6,6 +6,7 @@ use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\MentorshipController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistrationController;
+use App\Http\Controllers\KnowledgePostController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -70,6 +71,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/events/{event}/participants', [EventController::class, 'participants'])->name('events.participants')->whereNumber('event');
     Route::get('/events/managed', function () { abort(501); })->name('events.managed');
     Route::get('/events/{event}/attendees', function () { abort(501); })->name('events.attendees')->whereNumber('event');
+
+    // Knowledge Hub
+    Route::get('/knowledge/create', [KnowledgePostController::class, 'create'])->name('knowledge.create');
+    Route::post('/knowledge', [KnowledgePostController::class, 'store'])->name('knowledge.store');
+    Route::get('/knowledge/{knowledgePost}/edit', [KnowledgePostController::class, 'edit'])->name('knowledge.edit')->whereNumber('knowledgePost');
+    Route::match(['put', 'patch'], '/knowledge/{knowledgePost}', [KnowledgePostController::class, 'update'])->name('knowledge.update')->whereNumber('knowledgePost');
+    Route::delete('/knowledge/{knowledgePost}', [KnowledgePostController::class, 'destroy'])->name('knowledge.destroy')->whereNumber('knowledgePost');
+    Route::get('/my-knowledge', [KnowledgePostController::class, 'myKnowledge'])->name('knowledge.my');
 });
 
 require __DIR__.'/auth.php';
