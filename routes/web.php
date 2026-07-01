@@ -73,8 +73,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/events/{event}/attendees', function () { abort(501); })->name('events.attendees')->whereNumber('event');
 
     // Knowledge Hub
+    Route::get('/knowledge', [KnowledgePostController::class, 'index'])->name('knowledge.index');
     Route::get('/knowledge/create', [KnowledgePostController::class, 'create'])->name('knowledge.create');
     Route::post('/knowledge', [KnowledgePostController::class, 'store'])->name('knowledge.store');
+    Route::get('/knowledge/{knowledgePost}', [KnowledgePostController::class, 'show'])->name('knowledge.show')->whereNumber('knowledgePost');
     Route::get('/knowledge/{knowledgePost}/edit', [KnowledgePostController::class, 'edit'])->name('knowledge.edit')->whereNumber('knowledgePost');
     Route::match(['put', 'patch'], '/knowledge/{knowledgePost}', [KnowledgePostController::class, 'update'])->name('knowledge.update')->whereNumber('knowledgePost');
     Route::delete('/knowledge/{knowledgePost}', [KnowledgePostController::class, 'destroy'])->name('knowledge.destroy')->whereNumber('knowledgePost');

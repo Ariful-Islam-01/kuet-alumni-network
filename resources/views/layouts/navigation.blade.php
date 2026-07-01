@@ -34,6 +34,11 @@
                         {{ __('Events') }}
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('knowledge.index') || request()->routeIs('knowledge.show') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('knowledge.index') }}">
+                        {{ __('Knowledge Hub') }}
+                    </a>
+                </li>
                 @if(auth()->user()->isStudent())
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('applications.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('applications.my') }}">

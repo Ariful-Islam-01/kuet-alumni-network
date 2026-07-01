@@ -19,6 +19,57 @@ use Illuminate\Http\RedirectResponse;
 class KnowledgePostController extends Controller
 {
     /**
+     * Display a listing of published knowledge posts.
+     * Supports filtering by category query parameter.
+     * Accessible by all authenticated users.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\View\View
+     */
+    public function index(Request $request): View
+    {
+        // Query only published posts
+        $query = KnowledgePost::where('status', 'Published')
+            ->with('user.profile')
+            ->orderBy('created_at', 'desc');
+
+        $selectedCategory = $request->query('category');
+
+        // Apply category filter if valid
+        if ($selectedCategory && in_array($selectedCategory, ['Career', 'Interview', 'Success Story', 'University Notice'])) {
+            $query->where('category', $selectedCategory);
+        }
+
+        $posts = $query->paginate(12)->withQueryString();
+
+        return view('knowledge.index', [
+            'posts' => $posts,
+            'selectedCategory' => $selectedCategory,
+        ]);
+    }
+
+    /**
+     * Display the specified published knowledge post.
+     * Restricted to Published posts only.
+     * Accessible by all authenticated users.
+     *
+     * @param  \App\Models\KnowledgePost  $knowledgePost
+     * @return \Illuminate\View\View
+     */
+    public function show(KnowledgePost $knowledgePost): View
+    {
+        // Enforce visibility: Draft and Archived posts are not publicly accessible
+        if ($knowledgePost->status !== 'Published') {
+            abort(403, 'Unauthorized. This post is not published.');
+        }
+
+        $knowledgePost->load('user.profile');
+
+        return view('knowledge.show', [
+            'post' => $knowledgePost,
+        ]);
+    }
+    /**
      * Show the form for creating a new post.
      * Restricted to verified Alumni.
      *
