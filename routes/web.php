@@ -104,6 +104,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/verifications/{user}', [\App\Http\Controllers\Admin\VerificationController::class, 'show'])->name('verifications.show');
     Route::post('/verifications/{user}/approve', [\App\Http\Controllers\Admin\VerificationController::class, 'approve'])->name('verifications.approve');
     Route::post('/verifications/{user}/reject', [\App\Http\Controllers\Admin\VerificationController::class, 'reject'])->name('verifications.reject');
+
+    // Admin Knowledge Management
+    Route::get('/knowledge', [KnowledgePostController::class, 'adminIndex'])->name('knowledge.index');
+    Route::get('/knowledge/{knowledgePost}/edit', [KnowledgePostController::class, 'adminEdit'])->name('knowledge.edit')->whereNumber('knowledgePost');
 });
 
 // Route group reserved for students

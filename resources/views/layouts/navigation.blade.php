@@ -70,6 +70,13 @@
                         </a>
                     </li>
                 @endif
+                @if(auth()->user()->isAdmin())
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('admin.knowledge.index') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('admin.knowledge.index') }}">
+                            {{ __('Manage Knowledge') }}
+                        </a>
+                    </li>
+                @endif
                 @if(auth()->user()->isAlumni() && auth()->user()->isVerified())
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('knowledge.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('knowledge.my') }}">

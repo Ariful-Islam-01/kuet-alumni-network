@@ -158,7 +158,7 @@ class KnowledgePostController extends Controller
 
     /**
      * Update the specified post in storage.
-     * Restricted to post author verified alumni.
+     * Restricted to post author verified alumni or Administrators.
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\KnowledgePost  $knowledgePost
@@ -168,13 +168,13 @@ class KnowledgePostController extends Controller
     {
         $user = auth()->user();
 
-        // Enforce verified alumni role
-        if (!($user->isAlumni() && $user->isVerified())) {
+        // Admin OR verified Alumni can update
+        if (!($user->isAdmin() || ($user->isAlumni() && $user->isVerified()))) {
             abort(403, 'Unauthorized.');
         }
 
-        // Author ownership restriction
-        if ($knowledgePost->user_id !== $user->id) {
+        // If not Admin, must be post author owner
+        if (!$user->isAdmin() && $knowledgePost->user_id !== $user->id) {
             abort(403, 'Unauthorized.');
         }
 
@@ -202,12 +202,16 @@ class KnowledgePostController extends Controller
             'status' => $validated['status'],
         ]);
 
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.knowledge.index')->with('success', 'Knowledge post updated successfully.');
+        }
+
         return redirect()->route('knowledge.my')->with('success', 'Knowledge post updated successfully.');
     }
 
     /**
      * Remove the specified post from storage.
-     * Restricted to post author verified alumni.
+     * Restricted to post author verified alumni or Administrators.
      *
      * @param  \App\Models\KnowledgePost  $knowledgePost
      * @return \Illuminate\Http\RedirectResponse
@@ -216,13 +220,13 @@ class KnowledgePostController extends Controller
     {
         $user = auth()->user();
 
-        // Enforce verified alumni role
-        if (!($user->isAlumni() && $user->isVerified())) {
+        // Admin OR verified Alumni can delete
+        if (!($user->isAdmin() || ($user->isAlumni() && $user->isVerified()))) {
             abort(403, 'Unauthorized.');
         }
 
-        // Author ownership restriction
-        if ($knowledgePost->user_id !== $user->id) {
+        // If not Admin, must be post author owner
+        if (!$user->isAdmin() && $knowledgePost->user_id !== $user->id) {
             abort(403, 'Unauthorized.');
         }
 
@@ -232,6 +236,10 @@ class KnowledgePostController extends Controller
         }
 
         $knowledgePost->delete();
+
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.knowledge.index')->with('success', 'Knowledge post deleted successfully.');
+        }
 
         return redirect()->route('knowledge.my')->with('success', 'Knowledge post deleted successfully.');
     }
@@ -258,6 +266,52 @@ class KnowledgePostController extends Controller
 
         return view('knowledge.my-knowledge', [
             'posts' => $posts,
+        ]);
+    }
+
+    /**
+     * Display a listing of all knowledge posts for administrators.
+     * Restricted to Administrators.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function adminIndex(): View
+    {
+        $user = auth()->user();
+
+        // Enforce admin role
+        if (!$user->isAdmin()) {
+            abort(403, 'Unauthorized. Only administrators can access this page.');
+        }
+
+        // Query all posts regardless of status, newest first
+        $posts = KnowledgePost::with(['user.profile'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+
+        return view('knowledge.admin-index', [
+            'posts' => $posts,
+        ]);
+    }
+
+    /**
+     * Show the edit form populated with post details for administrators.
+     * Restricted to Administrators.
+     *
+     * @param  \App\Models\KnowledgePost  $knowledgePost
+     * @return \Illuminate\View\View
+     */
+    public function adminEdit(KnowledgePost $knowledgePost): View
+    {
+        $user = auth()->user();
+
+        // Enforce admin role
+        if (!$user->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        return view('knowledge.edit', [
+            'post' => $knowledgePost,
         ]);
     }
 }
