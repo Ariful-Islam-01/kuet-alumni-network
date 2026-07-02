@@ -267,3 +267,37 @@ The Event Management & Registration module has been successfully implemented and
 6. **Test Suite**:
    - Implemented `EventFoundationTest`, `EventCRUDTest`, `EventRegistrationTest`, and `EventParticipantManagementTest`.
    - All 117 test assertions covering roles, validations, storage file replacements, business checks, and dashboard sortings pass successfully.
+
+---
+
+## MSD-07 Knowledge Hub Completion Summary
+
+The Knowledge Hub module has been successfully implemented and validated.
+
+### Architectural Features & Implementation Details
+
+1. **Database Schema & Eloquent Models**:
+   - `knowledge_posts` table: `id`, `user_id`, `category`, `title`, `content`, `thumbnail` (nullable relative storage path), `status`, `created_at`, `updated_at`.
+   - Model Relationships:
+     - `User` hasMany `KnowledgePost`
+     - `KnowledgePost` belongsTo `User` (author)
+
+2. **Knowledge Post CRUD & Thumbnail Upload**:
+   - Verified Alumni can create, edit, update, and delete their own posts.
+   - Secure File Upload: Post thumbnails are uploaded to `storage/app/public/knowledge-thumbnails` with relative paths stored in the database. Updating or deleting a post automatically purges the old thumbnail file from storage disk.
+   - Validation constraints: Category must be one of: `Career`, `Interview`, `Success Story`, `University Notice`. Status must be one of: `Draft`, `Published`, `Archived`. Thumbnail size is capped at 2MB.
+
+3. **Public Knowledge Hub**:
+   - Public listing (`/knowledge`) lists Published posts only, sorted newest first, with a customized empty state card.
+   - Details page (`/knowledge/{knowledgePost}`) displays the full content of a published post. Non-published (Draft/Archived) posts are inaccessible and abort with a `403` error.
+   - Category filtering: public listing supports filtering posts by category via the query parameter `?category=Career`.
+
+4. **Role Permissions & Access Control**:
+   - **Administrators**: Full access. Can view, edit, and delete ALL knowledge posts in the system (including Draft, Published, and Archived posts of any author) via the `/admin/knowledge` dashboard. Reuses existing update and delete controller actions, redirecting back to the admin dashboard.
+   - **Verified Alumni**: Can create own posts, and edit/delete ONLY their own posts. View their posts via `/my-knowledge`.
+   - **Students**: Read-only access to published posts.
+   - **Guests**: Read-only access to published posts (after login).
+
+5. **Test Suite**:
+   - Implemented `KnowledgeFoundationTest`, `KnowledgeCRUDTest`, `KnowledgePublicTest`, and `KnowledgeAdminTest`.
+   - All 134 test assertions covering database schema, relationships, CRUD, role restrictions, thumbnail file management, category filtering, and status restrictions pass successfully.
