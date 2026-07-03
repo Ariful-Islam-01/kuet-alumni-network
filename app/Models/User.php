@@ -209,4 +209,24 @@ class User extends Authenticatable
         // A user can create many knowledge posts.
         return $this->hasMany(KnowledgePost::class, 'user_id');
     }
+
+    /**
+     * Get the discussions posted by this user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function discussions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Discussion::class);
+    }
+
+    /**
+     * Get the discussion replies posted by this user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function discussionReplies(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(DiscussionReply::class);
+    }
 }
