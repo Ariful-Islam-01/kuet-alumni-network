@@ -7,6 +7,7 @@ use App\Http\Controllers\MentorshipController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\KnowledgePostController;
+use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -81,6 +82,14 @@ Route::middleware('auth')->group(function () {
     Route::match(['put', 'patch'], '/knowledge/{knowledgePost}', [KnowledgePostController::class, 'update'])->name('knowledge.update')->whereNumber('knowledgePost');
     Route::delete('/knowledge/{knowledgePost}', [KnowledgePostController::class, 'destroy'])->name('knowledge.destroy')->whereNumber('knowledgePost');
     Route::get('/my-knowledge', [KnowledgePostController::class, 'myKnowledge'])->name('knowledge.my');
+
+    // Community Discussions
+    Route::get('/discussions/create', [DiscussionController::class, 'create'])->name('discussions.create');
+    Route::post('/discussions', [DiscussionController::class, 'store'])->name('discussions.store');
+    Route::get('/discussions/{discussion}/edit', [DiscussionController::class, 'edit'])->name('discussions.edit')->whereNumber('discussion');
+    Route::match(['put', 'patch'], '/discussions/{discussion}', [DiscussionController::class, 'update'])->name('discussions.update')->whereNumber('discussion');
+    Route::delete('/discussions/{discussion}', [DiscussionController::class, 'destroy'])->name('discussions.destroy')->whereNumber('discussion');
+    Route::get('/my-discussions', [DiscussionController::class, 'myDiscussions'])->name('discussions.my');
 });
 
 require __DIR__.'/auth.php';

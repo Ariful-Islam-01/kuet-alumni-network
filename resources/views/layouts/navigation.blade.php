@@ -90,6 +90,11 @@
                             {{ __('My Registrations') }}
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('discussions.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('discussions.my') }}">
+                            {{ __('My Discussions') }}
+                        </a>
+                    </li>
                 @endif
             </ul>
 
