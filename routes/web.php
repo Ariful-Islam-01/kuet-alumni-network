@@ -9,6 +9,7 @@ use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\KnowledgePostController;
 use App\Http\Controllers\DiscussionController;
 use App\Http\Controllers\DiscussionReplyController;
+use App\Http\Controllers\AdminDiscussionReplyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -128,6 +129,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Admin Knowledge Management
     Route::get('/knowledge', [KnowledgePostController::class, 'adminIndex'])->name('knowledge.index');
     Route::get('/knowledge/{knowledgePost}/edit', [KnowledgePostController::class, 'adminEdit'])->name('knowledge.edit')->whereNumber('knowledgePost');
+
+    // Admin Discussions & Replies Management
+    Route::get('/discussions', [DiscussionController::class, 'adminIndex'])->name('discussions.index');
+    Route::get('/discussions/{discussion}/edit', [DiscussionController::class, 'adminEdit'])->name('discussions.edit')->whereNumber('discussion');
+    Route::patch('/discussions/{discussion}/status', [DiscussionController::class, 'updateStatus'])->name('discussions.status')->whereNumber('discussion');
+    Route::get('/replies', [AdminDiscussionReplyController::class, 'index'])->name('replies.index');
+    Route::delete('/replies/{reply}', [AdminDiscussionReplyController::class, 'destroy'])->name('replies.destroy')->whereNumber('reply');
 });
 
 // Route group reserved for students

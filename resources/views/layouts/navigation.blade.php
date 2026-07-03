@@ -82,6 +82,16 @@
                                 {{ __('Manage Knowledge') }}
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.discussions.index') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('admin.discussions.index') }}">
+                                {{ __('Manage Discussions') }}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.replies.index') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('admin.replies.index') }}">
+                                {{ __('Manage Replies') }}
+                            </a>
+                        </li>
                     @endif
                     @if(auth()->user()->isAlumni() && auth()->user()->isVerified())
                         <li class="nav-item">

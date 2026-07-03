@@ -153,14 +153,16 @@ class DiscussionController extends Controller
     {
         $user = auth()->user();
 
-        // Enforce role authorization
-        if (!($user->isStudent() || ($user->isAlumni() && $user->isVerified()))) {
-            abort(403, 'Unauthorized.');
-        }
+        // Enforce role authorization or Admin override
+        if (!$user->isAdmin()) {
+            if (!($user->isStudent() || ($user->isAlumni() && $user->isVerified()))) {
+                abort(403, 'Unauthorized.');
+            }
 
-        // Author ownership restriction
-        if ($discussion->user_id !== $user->id) {
-            abort(403, 'Unauthorized.');
+            // Author ownership restriction
+            if ($discussion->user_id !== $user->id) {
+                abort(403, 'Unauthorized.');
+            }
         }
 
         // Validate updated attributes
@@ -178,6 +180,10 @@ class DiscussionController extends Controller
             'status' => $validated['status'],
         ]);
 
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.discussions.index')->with('success', 'Discussion updated successfully.');
+        }
+
         return redirect()->route('discussions.my')->with('success', 'Discussion updated successfully.');
     }
 
@@ -192,17 +198,23 @@ class DiscussionController extends Controller
     {
         $user = auth()->user();
 
-        // Enforce role authorization
-        if (!($user->isStudent() || ($user->isAlumni() && $user->isVerified()))) {
-            abort(403, 'Unauthorized.');
-        }
+        // Enforce role authorization or Admin override
+        if (!$user->isAdmin()) {
+            if (!($user->isStudent() || ($user->isAlumni() && $user->isVerified()))) {
+                abort(403, 'Unauthorized.');
+            }
 
-        // Author ownership restriction
-        if ($discussion->user_id !== $user->id) {
-            abort(403, 'Unauthorized.');
+            // Author ownership restriction
+            if ($discussion->user_id !== $user->id) {
+                abort(403, 'Unauthorized.');
+            }
         }
 
         $discussion->delete();
+
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.discussions.index')->with('success', 'Discussion deleted successfully.');
+        }
 
         return redirect()->route('discussions.my')->with('success', 'Discussion deleted successfully.');
     }
@@ -230,5 +242,67 @@ class DiscussionController extends Controller
         return view('discussions.my-discussions', [
             'discussions' => $discussions,
         ]);
+    }
+
+    /**
+     * Display a listing of all discussions for administration.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function adminIndex(): View
+    {
+        if (!auth()->user()->isAdmin()) {
+            abort(403);
+        }
+
+        $discussions = Discussion::with(['user.profile'])
+            ->withCount('replies')
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        return view('discussions.admin-index', [
+            'discussions' => $discussions,
+        ]);
+    }
+
+    /**
+     * Show the edit form for any discussion.
+     *
+     * @param  \App\Models\Discussion  $discussion
+     * @return \Illuminate\View\View
+     */
+    public function adminEdit(Discussion $discussion): View
+    {
+        if (!auth()->user()->isAdmin()) {
+            abort(403);
+        }
+
+        return view('discussions.edit', [
+            'discussion' => $discussion,
+        ]);
+    }
+
+    /**
+     * Update status of discussion (Open / Closed).
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Discussion  $discussion
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function updateStatus(Request $request, Discussion $discussion): RedirectResponse
+    {
+        if (!auth()->user()->isAdmin()) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:Open,Closed'],
+        ]);
+
+        $discussion->update([
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()->back()->with('success', 'Discussion status updated successfully.');
     }
 }
