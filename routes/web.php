@@ -8,6 +8,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\KnowledgePostController;
 use App\Http\Controllers\DiscussionController;
+use App\Http\Controllers\DiscussionReplyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,10 @@ Route::get('/', function () {
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth'])
     ->name('dashboard');
+
+// Public Discussions Listing & Details
+Route::get('/discussions', [DiscussionController::class, 'index'])->name('discussions.index');
+Route::get('/discussions/{discussion}', [DiscussionController::class, 'show'])->name('discussions.show')->whereNumber('discussion');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
@@ -90,6 +95,12 @@ Route::middleware('auth')->group(function () {
     Route::match(['put', 'patch'], '/discussions/{discussion}', [DiscussionController::class, 'update'])->name('discussions.update')->whereNumber('discussion');
     Route::delete('/discussions/{discussion}', [DiscussionController::class, 'destroy'])->name('discussions.destroy')->whereNumber('discussion');
     Route::get('/my-discussions', [DiscussionController::class, 'myDiscussions'])->name('discussions.my');
+
+    // Discussion Replies
+    Route::post('/discussions/{discussion}/replies', [DiscussionReplyController::class, 'store'])->name('replies.store')->whereNumber('discussion');
+    Route::get('/discussion-replies/{reply}/edit', [DiscussionReplyController::class, 'edit'])->name('replies.edit')->whereNumber('reply');
+    Route::match(['put', 'patch'], '/discussion-replies/{reply}', [DiscussionReplyController::class, 'update'])->name('replies.update')->whereNumber('reply');
+    Route::delete('/discussion-replies/{reply}', [DiscussionReplyController::class, 'destroy'])->name('replies.destroy')->whereNumber('reply');
 });
 
 require __DIR__.'/auth.php';

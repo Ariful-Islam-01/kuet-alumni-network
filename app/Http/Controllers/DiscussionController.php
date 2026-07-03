@@ -18,6 +18,51 @@ use Illuminate\Http\RedirectResponse;
 class DiscussionController extends Controller
 {
     /**
+     * Display a listing of all discussions.
+     * Supports optional category filtering.
+     * Accessible by guests and authenticated users.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\View\View
+     */
+    public function index(Request $request): View
+    {
+        $query = Discussion::with(['user.profile'])
+            ->withCount('replies')
+            ->orderBy('created_at', 'desc');
+
+        $selectedCategory = $request->query('category');
+
+        // Apply category filter if it matches one of the allowed categories
+        if ($selectedCategory && in_array($selectedCategory, ['Career', 'Higher Studies', 'Programming', 'Internship', 'Campus Life', 'General'])) {
+            $query->where('category', $selectedCategory);
+        }
+
+        $discussions = $query->paginate(15)->withQueryString();
+
+        return view('discussions.index', [
+            'discussions' => $discussions,
+            'selectedCategory' => $selectedCategory,
+        ]);
+    }
+
+    /**
+     * Display the specified discussion.
+     * Accessible by guests and authenticated users.
+     *
+     * @param  \App\Models\Discussion  $discussion
+     * @return \Illuminate\View\View
+     */
+    public function show(Discussion $discussion): View
+    {
+        // Eager load discussion creator and replies with their authors
+        $discussion->load(['user.profile', 'replies.user.profile']);
+
+        return view('discussions.show', [
+            'discussion' => $discussion,
+        ]);
+    }
+    /**
      * Show the form for creating a new discussion.
      * Accessible by students and verified alumni.
      *
