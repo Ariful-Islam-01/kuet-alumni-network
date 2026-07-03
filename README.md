@@ -301,3 +301,47 @@ The Knowledge Hub module has been successfully implemented and validated.
 5. **Test Suite**:
    - Implemented `KnowledgeFoundationTest`, `KnowledgeCRUDTest`, `KnowledgePublicTest`, and `KnowledgeAdminTest`.
    - All 134 test assertions covering database schema, relationships, CRUD, role restrictions, thumbnail file management, category filtering, and status restrictions pass successfully.
+
+---
+
+## MSD-08 Community Discussion Completion Summary
+
+The Community Discussion module has been successfully implemented and validated.
+
+### Architectural Features & Implementation Details
+
+1. **Database Schema & Eloquent Models**:
+   - `discussions` table: `id`, `user_id`, `category`, `title`, `content`, `status` (Open, Closed), `created_at`, `updated_at`.
+   - `discussion_replies` table: `id`, `discussion_id`, `user_id`, `content`, `created_at`, `updated_at`.
+   - Model Relationships:
+     - `User` hasMany `Discussion` / `DiscussionReply`
+     - `Discussion` belongsTo `User` (author), hasMany `DiscussionReply`
+     - `DiscussionReply` belongsTo `User` (reply author), belongsTo `Discussion`
+
+2. **Discussion Categories**:
+   - Allowed category values: `Career`, `Higher Studies`, `Programming`, `Internship`, `Campus Life`, `General`.
+
+3. **Discussion Status & Rules**:
+   - `Open`: Accepts new replies. Fully interactive.
+   - `Closed`: Readable but blocks new reply submissions. The reply form is hidden or disabled.
+
+4. **Role Permissions & Access Control**:
+   - **Administrators**:
+     - Can view, edit, and delete ALL discussions in the system via `/admin/discussions`.
+     - Can view and delete ALL replies in the system via `/admin/replies`.
+     - Can toggle discussion status (Open / Closed) via `/admin/discussions/{discussion}/status`.
+   - **Students & Verified Alumni**:
+     - Can view all discussions and replies.
+     - Can create discussions, view own discussions via `/my-discussions`, and edit/delete ONLY their own discussions.
+     - Can create replies to Open discussions, and edit/delete ONLY their own replies.
+   - **Guests**:
+     - Can view all discussions and replies.
+     - Cannot start discussions, edit/delete discussions, reply, or edit/delete replies.
+
+5. **Validation Rules**:
+   - Discussion: Category (must be valid category), Title (required string, max 255), Content (required string), Status (must be Open or Closed).
+   - Reply: Content (required string).
+
+6. **Test Suite**:
+   - Implemented `DiscussionFoundationTest`, `DiscussionCRUDTest`, `DiscussionReplyTest`, and `DiscussionAdminTest`.
+   - All 148 automated tests covering schemas, model relationships, CRUD operations, role boundaries, thread status validations, and admin moderations pass successfully.
