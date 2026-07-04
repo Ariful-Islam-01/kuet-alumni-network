@@ -9,7 +9,7 @@ use Tests\TestCase;
 /**
  * Class DashboardRedirectTest
  *
- * Verifies post-login redirections and role-based access.
+ * Verifies centralized role-based dashboard rendering on /dashboard.
  *
  * @package Tests\Feature
  */
@@ -18,7 +18,7 @@ class DashboardRedirectTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * Test that an admin user is redirected to the admin dashboard.
+     * Test that an admin user directly loads the admin dashboard view.
      *
      * @return void
      */
@@ -28,11 +28,12 @@ class DashboardRedirectTest extends TestCase
 
         $response = $this->actingAs($user)->get('/dashboard');
 
-        $response->assertRedirect(route('admin.dashboard', absolute: false));
+        $response->assertOk();
+        $response->assertViewIs('dashboard.admin');
     }
 
     /**
-     * Test that a student user is redirected to the student dashboard.
+     * Test that a student user directly loads the student dashboard view.
      *
      * @return void
      */
@@ -42,11 +43,12 @@ class DashboardRedirectTest extends TestCase
 
         $response = $this->actingAs($user)->get('/dashboard');
 
-        $response->assertRedirect(route('student.dashboard', absolute: false));
+        $response->assertOk();
+        $response->assertViewIs('dashboard.student');
     }
 
     /**
-     * Test that a verified alumni is redirected to the alumni dashboard.
+     * Test that a verified alumni directly loads the alumni dashboard view.
      *
      * @return void
      */
@@ -59,7 +61,8 @@ class DashboardRedirectTest extends TestCase
 
         $response = $this->actingAs($user)->get('/dashboard');
 
-        $response->assertRedirect(route('alumni.dashboard', absolute: false));
+        $response->assertOk();
+        $response->assertViewIs('dashboard.alumni');
     }
 
     /**
@@ -77,22 +80,10 @@ class DashboardRedirectTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertRedirect(route('verification.pending', absolute: false));
-    }
 
-    /**
-     * Test that an unverified alumni trying to access the alumni dashboard is redirected to pending page.
-     *
-     * @return void
-     */
-    public function test_unverified_alumni_cannot_access_alumni_dashboard(): void
-    {
-        $user = User::factory()->create([
-            'role' => User::ROLE_ALUMNI,
-            'is_verified' => false,
-        ]);
-
-        $response = $this->actingAs($user)->get(route('alumni.dashboard'));
-
-        $response->assertRedirect(route('verification.pending'));
+        // Follow redirect
+        $follow = $this->actingAs($user)->get(route('verification.pending'));
+        $follow->assertOk();
+        $follow->assertViewIs('auth.pending-verification');
     }
 }

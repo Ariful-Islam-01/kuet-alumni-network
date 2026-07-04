@@ -138,17 +138,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/replies/{reply}', [AdminDiscussionReplyController::class, 'destroy'])->name('replies.destroy')->whereNumber('reply');
 });
 
-// Route group reserved for students
-Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'student'])->name('dashboard');
-});
-
-// Route group reserved for alumni (verified)
-Route::middleware(['auth', 'alumni'])->prefix('alumni')->name('alumni.')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'alumni'])->name('dashboard');
-});
-
 // Route for unverified alumni pending administrative review
-Route::get('/alumni/pending-verification', [DashboardController::class, 'pending'])
+Route::view('/alumni/pending-verification', 'auth.pending-verification')
     ->middleware(['auth', 'alumni'])
     ->name('verification.pending');

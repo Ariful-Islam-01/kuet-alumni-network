@@ -20,23 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Define login redirection logic based on user roles
         $middleware->redirectUsersTo(function (\Illuminate\Http\Request $request) {
-            $user = $request->user();
-
-            if ($user) {
-                if ($user->isAdmin()) {
-                    return route('admin.dashboard');
-                }
-                if ($user->isStudent()) {
-                    return route('student.dashboard');
-                }
-                if ($user->isAlumni()) {
-                    if ($user->isVerified()) {
-                        return route('alumni.dashboard');
-                    }
-                    return route('verification.pending');
-                }
-            }
-
             return route('dashboard');
         });
     })

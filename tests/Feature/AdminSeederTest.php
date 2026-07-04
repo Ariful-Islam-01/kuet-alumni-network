@@ -61,8 +61,8 @@ class AdminSeederTest extends TestCase
         // Assert successful login redirection to the admin dashboard router
         $response->assertRedirect('/dashboard');
         
-        // Follow redirect to dashboard and assert redirection to admin-specific panel
+        // Follow redirect to dashboard and assert direct loading of admin dashboard
         $followRedirect = $this->actingAs(User::where('email', 'admin@alumni.kuet.ac.bd')->first())->get('/dashboard');
-        $followRedirect->assertRedirect(route('admin.dashboard', absolute: false));
+        $followRedirect->assertOk()->assertViewIs('dashboard.admin');
     }
 }
