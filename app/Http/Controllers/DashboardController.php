@@ -38,7 +38,7 @@ class DashboardController extends Controller
         // 3. Alumni rendering/verification logic
         if ($user->isAlumni()) {
             if ($user->isVerified()) {
-                return view('dashboard.alumni');
+                return $this->alumniDashboard($request);
             }
             return redirect()->route('verification.pending');
         }
@@ -94,6 +94,62 @@ class DashboardController extends Controller
             'recentEventRegistrations' => $recentEventRegistrations,
             'recentDiscussions' => $recentDiscussions,
             'recentKnowledgePosts' => $recentKnowledgePosts,
+        ]);
+    }
+
+    /**
+     * Display the Verified Alumni dashboard with statistics, quick actions, and recent activities.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\View\View
+     */
+    public function alumniDashboard(Request $request): View
+    {
+        $user = $request->user();
+
+        // Statistics queries: Count ONLY the authenticated user's records
+        $stats = [
+            'my_job_posts_count' => $user->jobs()->count(),
+            'my_knowledge_posts_count' => $user->knowledgePosts()->count(),
+            'my_created_events_count' => $user->events()->count(),
+            'mentorship_requests_received_count' => $user->mentorshipsAsMentor()->count(),
+            'my_discussions_count' => $user->discussions()->count(),
+        ];
+
+        // Recent activity queries: Latest 5 records for each type, newest first
+        $recentJobs = $user->jobs()
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $recentKnowledgePosts = $user->knowledgePosts()
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $recentEvents = $user->events()
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $recentDiscussions = $user->discussions()
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $recentMentorshipRequests = $user->mentorshipsAsMentor()
+            ->with(['student'])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('dashboard.alumni', [
+            'stats' => $stats,
+            'recentJobs' => $recentJobs,
+            'recentKnowledgePosts' => $recentKnowledgePosts,
+            'recentEvents' => $recentEvents,
+            'recentDiscussions' => $recentDiscussions,
+            'recentMentorshipRequests' => $recentMentorshipRequests,
         ]);
     }
 }
