@@ -4,6 +4,16 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
+use App\Models\User;
+use App\Models\Job;
+use App\Models\JobApplication;
+use App\Models\Event;
+use App\Models\EventRegistration;
+use App\Models\KnowledgePost;
+use App\Models\Discussion;
+use App\Models\Mentorship;
+use App\Models\Profile;
 
 /**
  * Class DashboardController
@@ -27,7 +37,7 @@ class DashboardController extends Controller
 
         // 1. Admin redirect/render logic
         if ($user->isAdmin()) {
-            return view('dashboard.admin');
+            return $this->adminDashboard($request);
         }
 
         // 2. Student rendering logic
@@ -150,6 +160,119 @@ class DashboardController extends Controller
             'recentEvents' => $recentEvents,
             'recentDiscussions' => $recentDiscussions,
             'recentMentorshipRequests' => $recentMentorshipRequests,
+        ]);
+    }
+
+    /**
+     * Display the Admin dashboard with KPI metrics, Chart.js datasets, and recent activities.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\View\View
+     */
+    public function adminDashboard(Request $request): View
+    {
+        // 1. KPI Statistics queries: Count elements in the database
+        $kpis = [
+            'total_users_count' => User::count(),
+            'students_count' => User::where('role', User::ROLE_STUDENT)->count(),
+            'verified_alumni_count' => User::where('role', User::ROLE_ALUMNI)->where('is_verified', true)->count(),
+            'jobs_count' => Job::count(),
+            'job_applications_count' => JobApplication::count(),
+            'events_count' => Event::count(),
+            'event_registrations_count' => EventRegistration::count(),
+            'knowledge_posts_count' => KnowledgePost::count(),
+            'discussions_count' => Discussion::count(),
+            'mentorship_requests_count' => Mentorship::count(),
+        ];
+
+        // 2. Chart Queries: Group statistics to draw Chart.js visualizations
+        
+        // Alumni by Department (Bar)
+        $alumniByDept = Profile::whereHas('user', function ($query) {
+                $query->where('role', User::ROLE_ALUMNI)->where('is_verified', true);
+            })
+            ->select('department', DB::raw('count(*) as count'))
+            ->groupBy('department')
+            ->get();
+
+        $alumniByDeptChart = [
+            'labels' => $alumniByDept->pluck('department')->map(fn($d) => $d ?: 'Not Specified')->toArray(),
+            'counts' => $alumniByDept->pluck('count')->toArray(),
+        ];
+
+        // Alumni by Graduation Batch (Bar)
+        $alumniByBatch = Profile::whereHas('user', function ($query) {
+                $query->where('role', User::ROLE_ALUMNI)->where('is_verified', true);
+            })
+            ->select('batch', DB::raw('count(*) as count'))
+            ->groupBy('batch')
+            ->get();
+
+        $alumniByBatchChart = [
+            'labels' => $alumniByBatch->pluck('batch')->map(fn($b) => $b ?: 'Not Specified')->toArray(),
+            'counts' => $alumniByBatch->pluck('count')->toArray(),
+        ];
+
+        // Jobs by Status (Pie)
+        $jobsByStatus = Job::select('status', DB::raw('count(*) as count'))
+            ->groupBy('status')
+            ->get();
+
+        $jobsByStatusChart = [
+            'labels' => $jobsByStatus->pluck('status')->map(fn($s) => ucfirst($s))->toArray(),
+            'counts' => $jobsByStatus->pluck('count')->toArray(),
+        ];
+
+        // Events Overview (Pie)
+        $eventsOverview = Event::select('status', DB::raw('count(*) as count'))
+            ->groupBy('status')
+            ->get();
+
+        $eventsOverviewChart = [
+            'labels' => $eventsOverview->pluck('status')->map(fn($s) => ucfirst($s))->toArray(),
+            'counts' => $eventsOverview->pluck('count')->toArray(),
+        ];
+
+        // Knowledge Posts by Category (Pie)
+        $knowledgeByCat = KnowledgePost::select('category', DB::raw('count(*) as count'))
+            ->groupBy('category')
+            ->get();
+
+        $knowledgeByCatChart = [
+            'labels' => $knowledgeByCat->pluck('category')->map(fn($c) => ucfirst($c))->toArray(),
+            'counts' => $knowledgeByCat->pluck('count')->toArray(),
+        ];
+
+        // Mentorship Requests by Status (Pie)
+        $mentorshipByStatus = Mentorship::select('status', DB::raw('count(*) as count'))
+            ->groupBy('status')
+            ->get();
+
+        $mentorshipByStatusChart = [
+            'labels' => $mentorshipByStatus->pluck('status')->map(fn($s) => ucfirst($s))->toArray(),
+            'counts' => $mentorshipByStatus->pluck('count')->toArray(),
+        ];
+
+        // 3. Recent Activity queries: Latest 5 records for each category, newest first (Avoid N+1 queries by eager loading 'user')
+        $newestUsers = User::latest()->take(5)->get();
+        $newestJobs = Job::with(['user'])->latest()->take(5)->get();
+        $newestEvents = Event::with(['user'])->latest()->take(5)->get();
+        $newestDiscussions = Discussion::with(['user'])->latest()->take(5)->get();
+        $newestKnowledgePosts = KnowledgePost::with(['user'])->latest()->take(5)->get();
+
+        return view('dashboard.admin', [
+            'kpis' => $kpis,
+            'alumniByDeptChart' => $alumniByDeptChart,
+            'alumniByBatchChart' => $alumniByBatchChart,
+            'jobsByStatusChart' => $jobsByStatusChart,
+            'eventsOverviewChart' => $eventsOverviewChart,
+            'knowledgeByCatChart' => $knowledgeByCatChart,
+            'mentorshipByStatusChart' => $mentorshipByStatusChart,
+            'newestUsers' => $newestUsers,
+            'newestJobs' => $newestJobs,
+            'newestEvents' => $newestEvents,
+            'newestDiscussions' => $newestDiscussions,
+            'newestKnowledgePosts' => $newestKnowledgePosts,
         ]);
     }
 }
