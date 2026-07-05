@@ -12,6 +12,7 @@ use App\Http\Controllers\DiscussionReplyController;
 use App\Http\Controllers\AdminDiscussionReplyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -102,6 +103,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/discussion-replies/{reply}/edit', [DiscussionReplyController::class, 'edit'])->name('replies.edit')->whereNumber('reply');
     Route::match(['put', 'patch'], '/discussion-replies/{reply}', [DiscussionReplyController::class, 'update'])->name('replies.update')->whereNumber('reply');
     Route::delete('/discussion-replies/{reply}', [DiscussionReplyController::class, 'destroy'])->name('replies.destroy')->whereNumber('reply');
+
+    // Notifications
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read')->whereNumber('notification');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 });
 
 require __DIR__.'/auth.php';

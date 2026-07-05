@@ -229,4 +229,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(DiscussionReply::class);
     }
+
+    /**
+     * Get the notifications sent to this user.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function notifications(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
 }
