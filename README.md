@@ -381,3 +381,39 @@ The Dashboard & Analytics module has been successfully implemented and validated
 5. **Test Suite**:
    - Implemented `StudentDashboardTest` and `AdminDashboardTest`, and updated `DashboardRedirectTest` and `AdminSeederTest`.
    - All 153 automated tests cover role boundaries, data calculations, chart structures, and redirection policies successfully.
+
+---
+
+## MSD-10 Notification System Completion Summary
+
+The Notification System module has been successfully implemented, integrated, and validated.
+
+### Architectural Features & Implementation Details
+
+1. **Database Schema & Eloquent Model**:
+   - `notifications` table: `id`, `user_id`, `title`, `message`, `type` (success, info, warning, danger), `is_read`, `reference_type` (nullable), `reference_id` (nullable), `created_at`, `updated_at`.
+   - Relationships:
+     - `User` hasMany `Notification`
+     - `Notification` belongsTo `User`
+
+2. **Unified Helper Integration**:
+   - Uses `Notification::send()` as a centralized notification creation point, reducing code duplication.
+   - Triggers exactly ONE notification per event for targeted recipients:
+     - **Alumni Verification Approved**: Sends a success notification to the alumni user.
+     - **Job Application Submitted**: Sends an info notification to the student applicant.
+     - **Job Application Received**: Sends an info notification to the alumni job poster.
+     - **New Mentorship Request**: Sends an info notification to the mentor.
+     - **Mentorship Accepted**: Sends a success notification to the student.
+     - **Mentorship Rejected**: Sends a danger notification to the student.
+     - **Event Registration Successful**: Sends a success notification to the registrant.
+     - **Discussion Reply Added**: Sends an info notification to the thread owner (prevented if thread owner replies to their own topic).
+
+3. **Notifications Page & Read/Read All Workflow**:
+   - Navigation Link: Integrates a "Notifications" link in the main navigation header (visible to all authenticated users) displaying a red badge showing the current count of unread notifications.
+   - Notifications View: Displays notifications newest first. Displays notification titles, messages, dates, types, and read status badges.
+   - Operations: Allows users to mark single notifications as read or mark all unread notifications as read at once, updating the UI immediately.
+   - Empty State: Displays `"No notifications available."` when the list is empty.
+
+4. **Test Suite**:
+   - Implemented `NotificationTest` and `NotificationIntegrationTest`.
+   - All 164 automated tests cover schemas, relationships, routes protection, read/read-all workflows, empty states, and integration triggers successfully.
