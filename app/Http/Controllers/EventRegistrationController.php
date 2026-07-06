@@ -76,10 +76,20 @@ class EventRegistrationController extends Controller
         }
 
         // Create the registration connection record
-        EventRegistration::create([
+        $registration = EventRegistration::create([
             'event_id' => $event->id,
             'user_id' => $user->id,
         ]);
+
+        // Send successful event registration notification to user
+        \App\Models\Notification::send(
+            $user->id,
+            __('Event Registration Successful'),
+            __('You have registered for the event: :title successfully.', ['title' => $event->title]),
+            'success',
+            EventRegistration::class,
+            $registration->id
+        );
 
         return redirect()->route('events.show', $event)->with('success', 'You have successfully registered for the event.');
     }

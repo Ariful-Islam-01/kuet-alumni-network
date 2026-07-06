@@ -76,6 +76,16 @@ class VerificationController extends Controller
             'is_verified' => true,
         ]);
 
+        // Send approval notification to alumni
+        \App\Models\Notification::send(
+            $user->id,
+            __('Account Approved'),
+            __('Your alumni verification request has been approved by the administrator.'),
+            'success',
+            \App\Models\User::class,
+            $user->id
+        );
+
         return redirect()->route('admin.verifications.index')
             ->with('status', 'success')
             ->with('message', __('Alumni ' . $user->name . ' has been approved successfully.'));

@@ -94,12 +94,22 @@ class MentorshipController extends Controller
         ]);
 
         // Create the mentorship request record
-        Mentorship::create([
+        $mentorship = Mentorship::create([
             'student_id' => auth()->id(),
             'mentor_id' => $mentor->id,
             'message' => $validated['message'],
             'status' => 'pending',
         ]);
+
+        // Send notification to mentor
+        \App\Models\Notification::send(
+            $mentor->id,
+            __('New Mentorship Request'),
+            __(':name has requested mentorship from you.', ['name' => auth()->user()->name]),
+            'info',
+            Mentorship::class,
+            $mentorship->id
+        );
 
         return redirect()->route('alumni.show', $mentor)->with('success', 'Mentorship request submitted successfully.');
     }
@@ -186,6 +196,27 @@ class MentorshipController extends Controller
         $mentorship->update([
             'status' => $normalizedStatus,
         ]);
+
+        // Send status update notification to the student applicant
+        if ($normalizedStatus === 'accepted') {
+            \App\Models\Notification::send(
+                $mentorship->student_id,
+                __('Mentorship Request Accepted'),
+                __(':name has accepted your mentorship request.', ['name' => $user->name]),
+                'success',
+                Mentorship::class,
+                $mentorship->id
+            );
+        } elseif ($normalizedStatus === 'rejected') {
+            \App\Models\Notification::send(
+                $mentorship->student_id,
+                __('Mentorship Request Rejected'),
+                __(':name has declined your mentorship request.', ['name' => $user->name]),
+                'danger',
+                Mentorship::class,
+                $mentorship->id
+            );
+        }
 
         return redirect()->back()->with('success', 'Mentorship request status updated successfully.');
     }

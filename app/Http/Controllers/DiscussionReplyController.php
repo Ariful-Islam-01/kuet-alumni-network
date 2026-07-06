@@ -38,11 +38,23 @@ class DiscussionReplyController extends Controller
             'content' => ['required', 'string'],
         ]);
 
-        DiscussionReply::create([
+        $reply = DiscussionReply::create([
             'discussion_id' => $discussion->id,
             'user_id' => auth()->id(),
             'content' => $validated['content'],
         ]);
+
+        // Send notification to discussion owner (if they are not the reply author)
+        if ($discussion->user_id && $discussion->user_id !== auth()->id()) {
+            \App\Models\Notification::send(
+                $discussion->user_id,
+                __('New Discussion Reply'),
+                __(':name replied to your topic: :title.', ['name' => auth()->user()->name, 'title' => $discussion->title]),
+                'info',
+                DiscussionReply::class,
+                $reply->id
+            );
+        }
 
         return redirect()->route('discussions.show', $discussion)->with('success', 'Reply posted successfully.');
     }

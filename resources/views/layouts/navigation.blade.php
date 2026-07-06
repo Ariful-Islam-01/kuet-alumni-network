@@ -45,6 +45,19 @@
                     </a>
                 </li>
                 @auth
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('notifications.index') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('notifications.index') }}">
+                            {{ __('Notifications') }}
+                            @php
+                                $unreadCount = auth()->user()->notifications()->where('is_read', false)->count();
+                            @endphp
+                            @if($unreadCount > 0)
+                                <span class="badge rounded-pill bg-danger ms-1">
+                                    {{ $unreadCount }}
+                                </span>
+                            @endif
+                        </a>
+                    </li>
                     @if(auth()->user()->isStudent())
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('applications.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('applications.my') }}">

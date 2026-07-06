@@ -86,13 +86,35 @@ class JobApplicationController extends Controller
         }
 
         // Create the application record
-        JobApplication::create([
+        $application = JobApplication::create([
             'job_id' => $job->id,
             'student_id' => auth()->id(),
             'cover_letter' => $validated['cover_letter'],
             'resume_path' => $resumePath,
             'status' => 'applied', // Default status matching database definition
         ]);
+
+        // Send notification to applicant (student)
+        \App\Models\Notification::send(
+            auth()->id(),
+            __('Application Submitted'),
+            __('You have successfully applied for the job: :title at :company.', ['title' => $job->title, 'company' => $job->company]),
+            'info',
+            JobApplication::class,
+            $application->id
+        );
+
+        // Send notification to job owner (alumni)
+        if ($job->user_id) {
+            \App\Models\Notification::send(
+                $job->user_id,
+                __('New Job Application'),
+                __(':name has applied for your job post: :title.', ['name' => auth()->user()->name, 'title' => $job->title]),
+                'info',
+                JobApplication::class,
+                $application->id
+            );
+        }
 
         return redirect()->route('applications.my')->with('success', 'Your application has been submitted successfully.');
     }

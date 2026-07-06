@@ -137,4 +137,43 @@ class NotificationTest extends TestCase
         $this->assertTrue($notif2->fresh()->is_read);
         $this->assertFalse($notifOther->fresh()->is_read);
     }
+
+    /**
+     * Test navigation displays notification link and unread badge count correctly.
+     *
+     * @return void
+     */
+    public function test_navigation_displays_notifications_link_and_unread_count(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_STUDENT]);
+
+        // 1. Initially no notifications -> link exists, badge does not exist or empty state on index page
+        $response = $this->actingAs($user)->get(route('dashboard'));
+        $response->assertSee('Notifications');
+        
+        // Check index page empty state
+        $responseIndex = $this->actingAs($user)->get(route('notifications.index'));
+        $responseIndex->assertSee('No notifications available.');
+
+        // 2. Add unread notifications
+        Notification::create([
+            'user_id' => $user->id,
+            'title' => 'Title 1',
+            'message' => 'Message 1',
+            'type' => 'info',
+            'is_read' => false,
+        ]);
+
+        Notification::create([
+            'user_id' => $user->id,
+            'title' => 'Title 2',
+            'message' => 'Message 2',
+            'type' => 'info',
+            'is_read' => false,
+        ]);
+
+        $responseWithNotifs = $this->actingAs($user)->get(route('dashboard'));
+        $responseWithNotifs->assertSee('Notifications');
+        $responseWithNotifs->assertSee('2');
+    }
 }

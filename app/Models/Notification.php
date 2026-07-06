@@ -62,4 +62,28 @@ class Notification extends Model
         // A notification belongs to a single user.
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    /**
+     * Helper method to send a notification.
+     *
+     * @param int $userId
+     * @param string $title
+     * @param string $message
+     * @param string $type
+     * @param string|null $referenceType
+     * @param int|null $referenceId
+     * @return self
+     */
+    public static function send(int $userId, string $title, string $message, string $type, ?string $referenceType = null, ?int $referenceId = null): self
+    {
+        return self::create([
+            'user_id' => $userId,
+            'title' => $title,
+            'message' => $message,
+            'type' => $type,
+            'is_read' => false,
+            'reference_type' => $referenceType,
+            'reference_id' => $referenceId,
+        ]);
+    }
 }

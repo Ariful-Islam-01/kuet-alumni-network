@@ -35,7 +35,7 @@
                             <svg class="text-muted mb-3" width="64" height="64" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                             </svg>
-                            <h5 class="fw-bold text-dark">{{ __('No notifications found.') }}</h5>
+                            <h5 class="fw-bold text-dark">{{ __('No notifications available.') }}</h5>
                             <p class="text-muted small mb-0">{{ __('You will receive alerts here when events or activities happen.') }}</p>
                         </div>
                     </div>
@@ -46,8 +46,22 @@
                                 <div class="list-group-item p-4 border-0 border-bottom d-flex align-items-start gap-3 {{ $notif->is_read ? 'bg-light bg-opacity-25' : 'bg-white' }}" style="{{ $notif->is_read ? '' : 'border-left: 4px solid #3b82f6 !important;' }}">
                                     <div class="flex-grow-1">
                                         <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <h6 class="fw-bold mb-0 text-dark {{ $notif->is_read ? 'text-opacity-75' : '' }}">
+                                            <h6 class="fw-bold mb-0 text-dark d-flex align-items-center {{ $notif->is_read ? 'text-opacity-75' : '' }}">
+                                                @php
+                                                    $badgeClass = match($notif->type) {
+                                                        'success' => 'bg-success text-white',
+                                                        'danger' => 'bg-danger text-white',
+                                                        'warning' => 'bg-warning text-dark',
+                                                        default => 'bg-primary text-white',
+                                                    };
+                                                @endphp
+                                                <span class="badge {{ $badgeClass }} text-capitalize me-2" style="font-size: 0.7rem; padding: 0.25em 0.5em;">
+                                                    {{ $notif->type }}
+                                                </span>
                                                 {{ $notif->title }}
+                                                <span class="badge {{ $notif->is_read ? 'bg-secondary bg-opacity-25 text-secondary border' : 'bg-primary bg-opacity-10 text-primary border border-primary-subtle' }} ms-2" style="font-size: 0.65rem; padding: 0.25em 0.5em;">
+                                                    {{ $notif->is_read ? __('Read') : __('Unread') }}
+                                                </span>
                                             </h6>
                                             <span class="text-muted small">{{ $notif->created_at->diffForHumans() }}</span>
                                         </div>
