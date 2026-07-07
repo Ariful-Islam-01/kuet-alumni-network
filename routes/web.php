@@ -13,6 +13,7 @@ use App\Http\Controllers\AdminDiscussionReplyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -124,6 +125,7 @@ require __DIR__.'/auth.php';
 
 // Route group reserved for administrators
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('home');
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     
     // Alumni verification routes
