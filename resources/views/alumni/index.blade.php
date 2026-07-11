@@ -156,94 +156,225 @@
             </section>
 
             {{-- Empty States & Results Section --}}
-            @if ($alumni->isEmpty())
-                {{-- Search matching empty alert --}}
-                @if (request()->filled('search') || request()->filled('department') || request()->filled('batch') || request()->filled('graduation_year') || request()->filled('company'))
-                    <div class="alert alert-warning text-center py-5 border-0 shadow-sm rounded-4" role="alert">
-                        <svg class="text-warning mb-3" width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                        <h2 class="h5 fw-bold mb-2 text-dark">{{ __('No alumni match your search criteria.') }}</h2>
-                        <p class="text-muted mb-0 small">{{ __('Try adjusting your keywords or clearing the active filters.') }}</p>
-                    </div>
-                {{-- Default empty directory state --}}
+            <div id="alumni-results-wrapper">
+                @if ($alumni->isEmpty())
+                    {{-- Search matching empty alert --}}
+                    @if (request()->filled('search') || request()->filled('department') || request()->filled('batch') || request()->filled('graduation_year') || request()->filled('company'))
+                        <div class="alert alert-warning text-center py-5 border-0 shadow-sm rounded-4" role="alert">
+                            <svg class="text-warning mb-3" width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <h2 class="h5 fw-bold mb-2 text-dark">{{ __('No alumni match your search criteria.') }}</h2>
+                            <p class="text-muted mb-0 small">{{ __('Try adjusting your keywords or clearing the active filters.') }}</p>
+                        </div>
+                    {{-- Default empty directory state --}}
+                    @else
+                        <div class="alert alert-info text-center py-5 border-0 shadow-sm rounded-4" role="alert">
+                            <svg class="text-info mb-3" width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                            <h2 class="h5 fw-bold mb-2 text-dark">{{ __('No verified alumni found.') }}</h2>
+                            <p class="text-muted mb-0 small">{{ __('Please check back later as more profiles get approved.') }}</p>
+                        </div>
+                    @endif
                 @else
-                    <div class="alert alert-info text-center py-5 border-0 shadow-sm rounded-4" role="alert">
-                        <svg class="text-info mb-3" width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                        <h2 class="h5 fw-bold mb-2 text-dark">{{ __('No verified alumni found.') }}</h2>
-                        <p class="text-muted mb-0 small">{{ __('Please check back later as more profiles get approved.') }}</p>
-                    </div>
-                @endif
-            @else
-                {{-- Responsive Grid of Alumni Cards --}}
-                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
-                    @foreach ($alumni as $user)
-                        <div class="col">
-                            <article class="alumni-card card border-0 shadow-sm rounded-4 overflow-hidden position-relative">
-                                <div class="card-body p-4 d-flex flex-column align-items-center text-center">
-                                    
-                                    {{-- Profile Photo --}}
-                                    <div class="mb-3">
-                                        <img src="{{ $user->profile?->profile_photo_url ?? asset('images/default-avatar.png') }}" alt="{{ $user->name }}" class="alumni-avatar">
-                                    </div>
+                    {{-- Responsive Grid of Alumni Cards --}}
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
+                        @foreach ($alumni as $user)
+                            <div class="col">
+                                <article class="alumni-card card border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+                                    <div class="card-body p-4 d-flex flex-column align-items-center text-center">
+                                        
+                                        {{-- Profile Photo --}}
+                                        <div class="mb-3">
+                                            <img src="{{ $user->profile?->profile_photo_url ?? asset('images/default-avatar.png') }}" alt="{{ $user->name }}" class="alumni-avatar">
+                                        </div>
 
-                                    {{-- Full Name & Verified Status badge --}}
-                                    <h3 class="h6 fw-bold text-dark mb-1">{{ $user->name }}</h3>
-                                    <div class="mb-3">
-                                        <span class="badge-verified">
-                                            <svg class="me-1" width="10" height="10" fill="currentColor" viewBox="0 0 20 20" style="display: inline-block; vertical-align: -1px;">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                            </svg>
-                                            {{ __('Verified') }}
-                                        </span>
-                                    </div>
+                                        {{-- Full Name & Verified Status badge --}}
+                                        <h3 class="h6 fw-bold text-dark mb-1">{{ $user->name }}</h3>
+                                        <div class="mb-3">
+                                            <span class="badge-verified">
+                                                <svg class="me-1" width="10" height="10" fill="currentColor" viewBox="0 0 20 20" style="display: inline-block; vertical-align: -1px;">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                                </svg>
+                                                {{ __('Verified') }}
+                                            </span>
+                                        </div>
 
-                                    {{-- Career Information --}}
-                                    <div class="mb-3 text-secondary" style="font-size: 0.88rem;">
-                                        <div class="fw-bold text-dark mb-1">{{ $user->profile?->designation ?: __('Designation Unspecified') }}</div>
-                                        <div class="text-muted text-truncate px-2" style="max-width: 220px;">{{ $user->profile?->company ?: __('Company Unspecified') }}</div>
-                                    </div>
+                                        {{-- Career Information --}}
+                                        <div class="mb-3 text-secondary" style="font-size: 0.88rem;">
+                                            <div class="fw-bold text-dark mb-1">{{ $user->profile?->designation ?: __('Designation Unspecified') }}</div>
+                                            <div class="text-muted text-truncate px-2" style="max-width: 220px;">{{ $user->profile?->company ?: __('Company Unspecified') }}</div>
+                                        </div>
 
-                                    {{-- Academic Details --}}
-                                    <div class="w-100 border-top pt-3 mt-auto">
-                                        <div class="row g-2 text-start text-muted" style="font-size: 0.8rem;">
-                                            <div class="col-12 text-truncate">
-                                                <span class="info-label">{{ __('Dept:') }}</span>
-                                                <span class="info-value text-dark">{{ $user->profile?->department ?: __('N/A') }}</span>
-                                            </div>
-                                            <div class="col-6">
-                                                <span class="info-label">{{ __('Batch:') }}</span>
-                                                <span class="info-value text-dark">{{ $user->profile?->batch ?: __('N/A') }}</span>
-                                            </div>
-                                            <div class="col-6 text-end">
-                                                <span class="info-label">{{ __('Grad:') }}</span>
-                                                <span class="info-value text-dark">{{ $user->profile?->graduation_year ?: __('N/A') }}</span>
+                                        {{-- Academic Details --}}
+                                        <div class="w-100 border-top pt-3 mt-auto">
+                                            <div class="row g-2 text-start text-muted" style="font-size: 0.8rem;">
+                                                <div class="col-12 text-truncate">
+                                                    <span class="info-label">{{ __('Dept:') }}</span>
+                                                    <span class="info-value text-dark">{{ $user->profile?->department ?: __('N/A') }}</span>
+                                                </div>
+                                                <div class="col-6">
+                                                    <span class="info-label">{{ __('Batch:') }}</span>
+                                                    <span class="info-value text-dark">{{ $user->profile?->batch ?: __('N/A') }}</span>
+                                                </div>
+                                                <div class="col-6 text-end">
+                                                    <span class="info-label">{{ __('Grad:') }}</span>
+                                                    <span class="info-value text-dark">{{ $user->profile?->graduation_year ?: __('N/A') }}</span>
+                                                </div>
                                             </div>
                                         </div>
+
                                     </div>
+                                    {{-- Actions --}}
+                                    <div class="card-footer bg-white border-0 p-4 pt-0">
+                                        <a href="{{ route('alumni.show', $user) }}" class="btn btn-outline-primary w-100 py-2 fw-semibold" style="border-radius: 10px;" title="{{ __('View profile details for ') . $user->name }}">
+                                            {{ __('View Profile') }}
+                                        </a>
+                                    </div>
+                                </article>
+                            </div>
+                        @endforeach
+                    </div>
 
-                                </div>
-                                {{-- Actions --}}
-                                <div class="card-footer bg-white border-0 p-4 pt-0">
-                                    <a href="{{ route('alumni.show', $user) }}" class="btn btn-outline-primary w-100 py-2 fw-semibold" style="border-radius: 10px;" title="{{ __('View profile details for ') . $user->name }}">
-                                        {{ __('View Profile') }}
-                                    </a>
-                                </div>
-                            </article>
-                        </div>
-                    @endforeach
-                </div>
-
-                {{-- Pagination Links Wrapper --}}
-                @if ($alumni->hasPages())
-                    <nav class="d-flex justify-content-center" aria-label="{{ __('Alumni Directory Pagination') }}">
-                        {{ $alumni->links() }}
-                    </nav>
+                    {{-- Pagination Links Wrapper --}}
+                    @if ($alumni->hasPages())
+                        <nav class="d-flex justify-content-center" aria-label="{{ __('Alumni Directory Pagination') }}">
+                            {{ $alumni->links() }}
+                        </nav>
+                    @endif
                 @endif
-            @endif
+            </div>
 
         </div>
     </div>
+
+    {{-- Native Fetch API Live Search Script --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Debounce helper: delays execution by 400ms to avoid unnecessary API requests
+            function debounce(func, wait = 400) {
+                let timeout;
+                return function (...args) {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => func.apply(this, args), wait);
+                };
+            }
+
+            // Reusable Fetch API helper
+            async function fetchApi(url) {
+                const response = await fetch(url, {
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                return await response.json();
+            }
+
+            const searchInput = document.getElementById('search');
+            const resultsWrapper = document.getElementById('alumni-results-wrapper');
+
+            if (searchInput && resultsWrapper) {
+                const initialHtml = resultsWrapper.innerHTML;
+
+                const performLiveSearch = debounce(async () => {
+                    const query = searchInput.value.trim().toLowerCase();
+
+                    if (!query) {
+                        resultsWrapper.innerHTML = initialHtml;
+                        return;
+                    }
+
+                    // Loading State
+                    resultsWrapper.innerHTML = `
+                        <div class="alert alert-light text-center py-5 border-0 shadow-sm rounded-4">
+                            <div class="spinner-border text-primary mb-3" role="status"></div>
+                            <h5 class="fw-bold text-dark mb-0">Searching...</h5>
+                        </div>
+                    `;
+
+                    try {
+                        // Fetch logic using Native Fetch API
+                        const res = await fetchApi("{{ url('/api/alumni') }}");
+                        const alumniList = Array.isArray(res) ? res : (res.data || []);
+
+                        // Filter results dynamically
+                        const filtered = alumniList.filter(item => {
+                            const name = (item.name || '').toLowerCase();
+                            const dept = (item.department || '').toLowerCase();
+                            const company = (item.current_company || '').toLowerCase();
+                            const designation = (item.designation || '').toLowerCase();
+                            const batch = (item.batch || '').toLowerCase();
+                            const year = String(item.graduation_year || '');
+
+                            return name.includes(query) || dept.includes(query) || company.includes(query) || designation.includes(query) || batch.includes(query) || year.includes(query);
+                        });
+
+                        if (filtered.length === 0) {
+                            // Empty State
+                            resultsWrapper.innerHTML = `
+                                <div class="alert alert-warning text-center py-5 border-0 shadow-sm rounded-4" role="alert">
+                                    <h5 class="fw-bold mb-2 text-dark">No matching results found.</h5>
+                                    <p class="text-muted mb-0 small">Try adjusting your search keywords.</p>
+                                </div>
+                            `;
+                            return;
+                        }
+
+                        // DOM updates
+                        let cardsHtml = '<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mb-5">';
+                        filtered.forEach(item => {
+                            cardsHtml += `
+                                <div class="col">
+                                    <article class="alumni-card card border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+                                        <div class="card-body p-4 d-flex flex-column align-items-center text-center">
+                                            <div class="mb-3">
+                                                <img src="${item.photo || '/images/default-avatar.png'}" alt="${item.name}" class="alumni-avatar">
+                                            </div>
+                                            <h3 class="h6 fw-bold text-dark mb-1">${item.name}</h3>
+                                            <div class="mb-3">
+                                                <span class="badge-verified">Verified</span>
+                                            </div>
+                                            <div class="mb-3 text-secondary" style="font-size: 0.88rem;">
+                                                <div class="fw-bold text-dark mb-1">${item.designation || 'Designation Unspecified'}</div>
+                                                <div class="text-muted text-truncate px-2" style="max-width: 220px;">${item.current_company || 'Company Unspecified'}</div>
+                                            </div>
+                                            <div class="w-100 border-top pt-3 mt-auto">
+                                                <div class="row g-2 text-start text-muted" style="font-size: 0.8rem;">
+                                                    <div class="col-12 text-truncate"><span class="info-label">Dept: </span><span class="info-value text-dark">${item.department || 'N/A'}</span></div>
+                                                    <div class="col-6"><span class="info-label">Batch: </span><span class="info-value text-dark">${item.batch || 'N/A'}</span></div>
+                                                    <div class="col-6 text-end"><span class="info-label">Grad: </span><span class="info-value text-dark">${item.graduation_year || 'N/A'}</span></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-footer bg-white border-0 p-4 pt-0">
+                                            <a href="/alumni/${item.id}" class="btn btn-outline-primary w-100 py-2 fw-semibold" style="border-radius: 10px;">View Profile</a>
+                                        </div>
+                                    </article>
+                                </div>
+                            `;
+                        });
+                        cardsHtml += '</div>';
+
+                        resultsWrapper.innerHTML = cardsHtml;
+                    } catch (error) {
+                        // Error handling state
+                        resultsWrapper.innerHTML = `
+                            <div class="alert alert-danger text-center py-5 border-0 shadow-sm rounded-4" role="alert">
+                                <h5 class="fw-bold mb-2 text-dark">Unable to load results.</h5>
+                                <p class="text-muted mb-0 small">Please try again.</p>
+                            </div>
+                        `;
+                    }
+                }, 400);
+
+                searchInput.addEventListener('input', performLiveSearch);
+            }
+        });
+    </script>
 </x-app-layout>
