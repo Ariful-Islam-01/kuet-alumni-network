@@ -51,11 +51,9 @@
                             @php
                                 $unreadCount = auth()->user()->notifications()->where('is_read', false)->count();
                             @endphp
-                            @if($unreadCount > 0)
-                                <span class="badge rounded-pill bg-danger ms-1">
-                                    {{ $unreadCount }}
-                                </span>
-                            @endif
+                            <span id="unread-notifications-badge" class="badge rounded-pill bg-danger ms-1 {{ $unreadCount > 0 ? '' : 'd-none' }}">
+                                {{ $unreadCount }}
+                            </span>
                         </a>
                     </li>
                     @if(auth()->user()->isStudent())

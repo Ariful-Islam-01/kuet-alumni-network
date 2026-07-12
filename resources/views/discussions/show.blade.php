@@ -94,14 +94,14 @@
             </div>
 
             {{-- Replies Section --}}
-            <h2 class="h5 fw-bold text-dark mb-4">{{ __('Replies') }} ({{ $discussion->replies->count() }})</h2>
+            <h2 class="h5 fw-bold text-dark mb-4">{{ __('Replies') }} (<span id="replies-count">{{ $discussion->replies->count() }}</span>)</h2>
 
-            @if($discussion->replies->isEmpty())
-                <div class="alert alert-light text-center py-4 border rounded-4 mb-5" role="alert">
-                    <p class="text-muted mb-0 small">{{ __('No replies posted yet. Be the first to start the conversation!') }}</p>
-                </div>
-            @else
-                <div class="mb-5">
+            <div id="replies-list-container" class="mb-5">
+                @if($discussion->replies->isEmpty())
+                    <div id="empty-replies-alert" class="alert alert-light text-center py-4 border rounded-4" role="alert">
+                        <p class="text-muted mb-0 small">{{ __('No replies posted yet. Be the first to start the conversation!') }}</p>
+                    </div>
+                @else
                     @foreach ($discussion->replies as $reply)
                         <div class="reply-card p-4">
                             <div class="d-flex justify-content-between align-items-start mb-2.5">
@@ -133,13 +133,15 @@
                             </div>
                         </div>
                     @endforeach
-                </div>
-            @endif
+                @endif
+            </div>
 
             {{-- Reply Submission Form --}}
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
                 <div class="card-body p-4 bg-light">
                     <h3 class="h6 fw-bold text-dark mb-3">{{ __('Post a Reply') }}</h3>
+
+                    <div id="reply-feedback-alert" class="d-none alert border-0 shadow-sm rounded-3 mb-3"></div>
 
                     @if(!auth()->check())
                         <div class="text-center py-3">
@@ -155,16 +157,14 @@
                             </span>
                         </div>
                     @else
-                        <form action="{{ route('replies.store', $discussion) }}" method="POST">
+                        <form action="{{ route('replies.store', $discussion) }}" method="POST" id="discussion-reply-form">
                             @csrf
                             <div class="mb-3">
-                                <textarea name="content" rows="4" class="form-control @error('content') is-invalid @enderror" placeholder="{{ __('Type your helpful reply here...') }}" required style="border-radius: 8px;"></textarea>
-                                @error('content')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                <textarea name="content" id="reply-content" rows="4" class="form-control" placeholder="{{ __('Type your helpful reply here...') }}" required style="border-radius: 8px;"></textarea>
+                                <div id="reply-validation-error" class="invalid-feedback d-none"></div>
                             </div>
                             <div class="text-end">
-                                <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 8px;">
+                                <button type="submit" id="submit-reply-btn" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 8px;">
                                     {{ __('Submit Reply') }}
                                 </button>
                             </div>
@@ -175,4 +175,99 @@
 
         </div>
     </div>
+
+    {{-- Native Fetch API Discussion Reply Script --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const replyForm = document.getElementById('discussion-reply-form');
+            if (replyForm) {
+                replyForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    const submitBtn = document.getElementById('submit-reply-btn');
+                    const textarea = document.getElementById('reply-content');
+                    const errorDiv = document.getElementById('reply-validation-error');
+                    const feedbackAlert = document.getElementById('reply-feedback-alert');
+                    const repliesContainer = document.getElementById('replies-list-container');
+                    const emptyAlert = document.getElementById('empty-replies-alert');
+                    const countSpan = document.getElementById('replies-count');
+
+                    // Reset state
+                    textarea.classList.remove('is-invalid');
+                    errorDiv.classList.add('d-none');
+                    errorDiv.textContent = '';
+                    feedbackAlert.classList.add('d-none');
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Submitting...';
+
+                    try {
+                        const formData = new FormData(this);
+                        const response = await fetch(this.action, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            body: formData
+                        });
+
+                        const res = await response.json();
+
+                        if (response.ok && res.success) {
+                            // Clear form
+                            textarea.value = '';
+
+                            // Remove empty alert if present
+                            if (emptyAlert) {
+                                emptyAlert.remove();
+                            }
+
+                            // Dynamic DOM update: Append new reply card
+                            const replyData = res.data;
+                            const newCard = document.createElement('div');
+                            newCard.className = 'reply-card p-4';
+                            newCard.innerHTML = `
+                                <div class="d-flex justify-content-between align-items-start mb-2.5">
+                                    <div>
+                                        <span class="fw-bold text-dark small">${replyData.author_name}</span>
+                                        <span class="mx-1 text-muted">•</span>
+                                        <span class="text-secondary small">${replyData.created_at}</span>
+                                    </div>
+                                </div>
+                                <div class="reply-body text-secondary">${replyData.content.replace(/\n/g, '<br>')}</div>
+                            `;
+                            repliesContainer.appendChild(newCard);
+
+                            // Update count badge
+                            if (countSpan) {
+                                countSpan.textContent = parseInt(countSpan.textContent || '0') + 1;
+                            }
+
+                            // Show success message
+                            feedbackAlert.className = 'alert alert-success border-0 shadow-sm rounded-3 mb-3';
+                            feedbackAlert.textContent = res.message || 'Reply posted successfully.';
+                            feedbackAlert.classList.remove('d-none');
+                        } else if (response.status === 422 && res.errors) {
+                            // Validation error
+                            const firstErr = res.errors.content ? res.errors.content[0] : (res.message || 'Validation failed.');
+                            textarea.classList.add('is-invalid');
+                            errorDiv.textContent = firstErr;
+                            errorDiv.classList.remove('d-none');
+                        } else {
+                            feedbackAlert.className = 'alert alert-danger border-0 shadow-sm rounded-3 mb-3';
+                            feedbackAlert.textContent = res.message || 'Unable to post reply. Please try again.';
+                            feedbackAlert.classList.remove('d-none');
+                        }
+                    } catch (err) {
+                        feedbackAlert.className = 'alert alert-danger border-0 shadow-sm rounded-3 mb-3';
+                        feedbackAlert.textContent = 'Unable to submit reply. Please try again.';
+                        feedbackAlert.classList.remove('d-none');
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Submit Reply';
+                    }
+                });
+            }
+        });
+    </script>
 </x-app-layout>

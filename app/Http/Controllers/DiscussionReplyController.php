@@ -26,10 +26,16 @@ class DiscussionReplyController extends Controller
      * @param  \App\Models\Discussion  $discussion
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function store(Request $request, Discussion $discussion): RedirectResponse
+    public function store(Request $request, Discussion $discussion): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         // Enforce discussion status is Open
         if ($discussion->status !== 'Open') {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized. This discussion is closed and does not accept replies.',
+                ], 403);
+            }
             abort(403, 'Unauthorized. This discussion is closed and does not accept replies.');
         }
 
@@ -54,6 +60,19 @@ class DiscussionReplyController extends Controller
                 DiscussionReply::class,
                 $reply->id
             );
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => __('Reply posted successfully.'),
+                'data' => [
+                    'id' => $reply->id,
+                    'content' => $reply->content,
+                    'author_name' => auth()->user()->name,
+                    'created_at' => $reply->created_at->diffForHumans(),
+                ],
+            ], 201);
         }
 
         return redirect()->route('discussions.show', $discussion)->with('success', 'Reply posted successfully.');

@@ -23,27 +23,39 @@ class EventRegistrationController extends Controller
      * @param  \App\Models\Event  $event
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function store(Event $event): RedirectResponse
+    public function store(\Illuminate\Http\Request $request, Event $event): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         $user = auth()->user();
 
         // 1. Role verification: Admins cannot register for events.
         if ($user->isAdmin()) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Administrators cannot register for events.'], 403);
+            }
             abort(403, 'Administrators cannot register for events.');
         }
 
         // 2. Verified Alumni: Only verified alumni can register.
         if ($user->isAlumni() && !$user->isVerified()) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Only verified alumni can register for events.'], 403);
+            }
             abort(403, 'Only verified alumni can register for events.');
         }
 
         // 3. Organizer restriction: Users cannot register for their own events.
         if ($event->user_id === $user->id) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'You cannot register for your own event.'], 403);
+            }
             abort(403, 'You cannot register for your own event.');
         }
 
         // 4. Event status rule: Event must be 'Upcoming'.
         if ($event->status !== 'Upcoming') {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'This event is not open for registration.'], 422);
+            }
             return redirect()->back()->withErrors([
                 'error' => 'This event is not open for registration.'
             ]);
@@ -51,6 +63,9 @@ class EventRegistrationController extends Controller
 
         // 5. Deadline check: Current time must be before registration deadline.
         if (now()->greaterThanOrEqualTo($event->registration_deadline)) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'The registration deadline has passed.'], 422);
+            }
             return redirect()->back()->withErrors([
                 'error' => 'The registration deadline has passed.'
             ]);
@@ -59,6 +74,9 @@ class EventRegistrationController extends Controller
         // 6. Capacity check: Event current registrations must be less than capacity.
         $registrationsCount = $event->registrations()->count();
         if ($registrationsCount >= $event->capacity) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'This event is fully booked.'], 422);
+            }
             return redirect()->back()->withErrors([
                 'error' => 'This event is fully booked.'
             ]);
@@ -70,6 +88,9 @@ class EventRegistrationController extends Controller
             ->exists();
 
         if ($alreadyRegistered) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'You are already registered for this event.'], 422);
+            }
             return redirect()->back()->withErrors([
                 'error' => 'You are already registered for this event.'
             ]);
@@ -90,6 +111,13 @@ class EventRegistrationController extends Controller
             EventRegistration::class,
             $registration->id
         );
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => __('You have successfully registered for the event.'),
+            ]);
+        }
 
         return redirect()->route('events.show', $event)->with('success', 'You have successfully registered for the event.');
     }

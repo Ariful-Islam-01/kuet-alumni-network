@@ -37,7 +37,7 @@ class NotificationController extends Controller
      * @param  \App\Models\Notification  $notification
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function markAsRead(Request $request, Notification $notification): RedirectResponse
+    public function markAsRead(Request $request, Notification $notification): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         // Authorization check: Make sure the notification belongs to the logged-in user.
         if ($notification->user_id !== $request->user()->id) {
@@ -47,6 +47,15 @@ class NotificationController extends Controller
         // Set status to read and persist.
         $notification->update(['is_read' => true]);
 
+        if ($request->expectsJson()) {
+            $unreadCount = $request->user()->notifications()->where('is_read', false)->count();
+            return response()->json([
+                'success' => true,
+                'message' => __('Notification marked as read.'),
+                'unread_count' => $unreadCount,
+            ]);
+        }
+
         return redirect()->back()->with('success', __('Notification marked as read.'));
     }
 
@@ -54,14 +63,22 @@ class NotificationController extends Controller
      * Mark all unread notifications of the user as read.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
      */
-    public function markAllAsRead(Request $request): RedirectResponse
+    public function markAllAsRead(Request $request): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         // Mass update all unread notifications belonging to the logged-in user.
         $request->user()->notifications()
             ->where('is_read', false)
             ->update(['is_read' => true]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => __('All notifications marked as read.'),
+                'unread_count' => 0,
+            ]);
+        }
 
         return redirect()->back()->with('success', __('All notifications marked as read.'));
     }

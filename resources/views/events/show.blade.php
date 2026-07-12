@@ -162,7 +162,9 @@
                             </div>
 
                             {{-- Registration Actions Block --}}
-                            <div class="pt-3">
+                            <div class="pt-3" id="event-register-container">
+                                <div id="event-feedback-alert" class="d-none alert border-0 shadow-sm rounded-4 mb-3"></div>
+
                                 @php
                                     $user = auth()->user();
                                     $isRegistered = $event->registrations()->where('user_id', $user->id)->exists();
@@ -202,9 +204,9 @@
                                         {{ __('Event Full') }}
                                     </button>
                                 @else
-                                    <form action="{{ route('events.register', $event) }}" method="POST">
+                                    <form action="{{ route('events.register', $event) }}" method="POST" id="event-register-form">
                                         @csrf
-                                        <button type="submit" class="btn btn-primary w-100 fw-semibold py-2.5 shadow-sm" style="border-radius: 8px;">
+                                        <button type="submit" id="event-register-btn" class="btn btn-primary w-100 fw-semibold py-2.5 shadow-sm" style="border-radius: 8px;">
                                             {{ __('Register') }}
                                         </button>
                                     </form>
@@ -217,4 +219,71 @@
 
         </div>
     </div>
+
+    {{-- Native Fetch API Event Registration Script --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const registerForm = document.getElementById('event-register-form');
+            if (registerForm) {
+                registerForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    const registerBtn = document.getElementById('event-register-btn');
+                    const feedbackAlert = document.getElementById('event-feedback-alert');
+                    const container = document.getElementById('event-register-container');
+
+                    // Reset alert state
+                    feedbackAlert.classList.add('d-none');
+                    registerBtn.disabled = true;
+                    registerBtn.textContent = 'Registering...';
+
+                    try {
+                        const response = await fetch(this.action, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': this.querySelector('input[name="_token"]').value,
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        });
+
+                        const res = await response.json();
+
+                        if (response.ok && res.success) {
+                            // Show success message
+                            feedbackAlert.className = 'alert alert-success border-0 shadow-sm rounded-4 mb-3';
+                            feedbackAlert.textContent = res.message || 'Successfully registered for the event!';
+                            feedbackAlert.classList.remove('d-none');
+
+                            // Replace form with Registered button state
+                            registerForm.remove();
+                            const registeredBtn = document.createElement('button');
+                            registeredBtn.className = 'btn btn-success w-100 fw-semibold py-2.5';
+                            registeredBtn.disabled = true;
+                            registeredBtn.style.borderRadius = '8px';
+                            registeredBtn.innerHTML = `
+                                <svg class="me-1" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: inline-block; vertical-align: -2px;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                Registered
+                            `;
+                            container.appendChild(registeredBtn);
+                        } else {
+                            feedbackAlert.className = 'alert alert-danger border-0 shadow-sm rounded-4 mb-3';
+                            feedbackAlert.textContent = res.message || 'Unable to complete event registration.';
+                            feedbackAlert.classList.remove('d-none');
+                            registerBtn.disabled = false;
+                            registerBtn.textContent = 'Register';
+                        }
+                    } catch (err) {
+                        feedbackAlert.className = 'alert alert-danger border-0 shadow-sm rounded-4 mb-3';
+                        feedbackAlert.textContent = 'Unable to submit registration. Please try again.';
+                        feedbackAlert.classList.remove('d-none');
+                        registerBtn.disabled = false;
+                        registerBtn.textContent = 'Register';
+                    }
+                });
+            }
+        });
+    </script>
 </x-app-layout>

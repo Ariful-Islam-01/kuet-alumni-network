@@ -13,9 +13,9 @@
                     <h4 class="fw-bold text-dark mb-0">{{ __('Your Notifications') }}</h4>
                     
                     @if($notifications->where('is_read', false)->isNotEmpty())
-                        <form action="{{ route('notifications.read-all') }}" method="POST">
+                        <form action="{{ route('notifications.read-all') }}" method="POST" id="mark-all-read-form">
                             @csrf
-                            <button type="submit" class="btn btn-outline-primary btn-sm fw-semibold rounded-3 px-3">
+                            <button type="submit" id="mark-all-read-btn" class="btn btn-outline-primary btn-sm fw-semibold rounded-3 px-3">
                                 {{ __('Mark All as Read') }}
                             </button>
                         </form>
@@ -41,9 +41,9 @@
                     </div>
                 @else
                     <div class="card border shadow-sm rounded-4 overflow-hidden bg-white">
-                        <div class="list-group list-group-flush">
+                        <div class="list-group list-group-flush" id="notification-list-container">
                             @foreach($notifications as $notif)
-                                <div class="list-group-item p-4 border-0 border-bottom d-flex align-items-start gap-3 {{ $notif->is_read ? 'bg-light bg-opacity-25' : 'bg-white' }}" style="{{ $notif->is_read ? '' : 'border-left: 4px solid #3b82f6 !important;' }}">
+                                <div class="list-group-item p-4 border-0 border-bottom d-flex align-items-start gap-3 notification-item {{ $notif->is_read ? 'bg-light bg-opacity-25' : 'bg-white' }}" style="{{ $notif->is_read ? '' : 'border-left: 4px solid #3b82f6 !important;' }}">
                                     <div class="flex-grow-1">
                                         <div class="d-flex justify-content-between align-items-center mb-1">
                                             <h6 class="fw-bold mb-0 text-dark d-flex align-items-center {{ $notif->is_read ? 'text-opacity-75' : '' }}">
@@ -59,7 +59,7 @@
                                                     {{ $notif->type }}
                                                 </span>
                                                 {{ $notif->title }}
-                                                <span class="badge {{ $notif->is_read ? 'bg-secondary bg-opacity-25 text-secondary border' : 'bg-primary bg-opacity-10 text-primary border border-primary-subtle' }} ms-2" style="font-size: 0.65rem; padding: 0.25em 0.5em;">
+                                                <span class="status-badge badge {{ $notif->is_read ? 'bg-secondary bg-opacity-25 text-secondary border' : 'bg-primary bg-opacity-10 text-primary border border-primary-subtle' }} ms-2" style="font-size: 0.65rem; padding: 0.25em 0.5em;">
                                                     {{ $notif->is_read ? __('Read') : __('Unread') }}
                                                 </span>
                                             </h6>
@@ -79,7 +79,7 @@
                                     </div>
                                     
                                     @if(!$notif->is_read)
-                                        <form action="{{ route('notifications.read', $notif) }}" method="POST" class="ms-auto">
+                                        <form action="{{ route('notifications.read', $notif) }}" method="POST" class="mark-single-read-form ms-auto">
                                             @csrf
                                             <button type="submit" class="btn btn-light btn-sm text-primary fw-semibold rounded-3 px-2 border" title="{{ __('Mark as read') }}">
                                                 <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -96,4 +96,116 @@
             </div>
         </div>
     </div>
+
+    {{-- Native Fetch API Notification Scripts --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Helper to update navbar badge count dynamically
+            function updateNavbarBadge(count) {
+                const badge = document.getElementById('unread-notifications-badge');
+                if (badge) {
+                    if (count > 0) {
+                        badge.textContent = count;
+                        badge.classList.remove('d-none');
+                    } else {
+                        badge.textContent = '0';
+                        badge.classList.add('d-none');
+                    }
+                }
+            }
+
+            // Mark single notification as read via Fetch API
+            document.querySelectorAll('.mark-single-read-form').forEach(form => {
+                form.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    const btn = this.querySelector('button[type="submit"]');
+                    const itemRow = this.closest('.notification-item');
+                    btn.disabled = true;
+
+                    try {
+                        const response = await fetch(this.action, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': this.querySelector('input[name="_token"]').value,
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        });
+
+                        const res = await response.json();
+                        if (response.ok && res.success) {
+                            // DOM update: styling and status badge
+                            if (itemRow) {
+                                itemRow.style.borderLeft = 'none';
+                                itemRow.classList.add('bg-light', 'bg-opacity-25');
+                                itemRow.classList.remove('bg-white');
+                                const statusBadge = itemRow.querySelector('.status-badge');
+                                if (statusBadge) {
+                                    statusBadge.textContent = 'Read';
+                                    statusBadge.className = 'status-badge badge bg-secondary bg-opacity-25 text-secondary border ms-2';
+                                }
+                            }
+                            this.remove();
+
+                            // Live Notification Badge update
+                            if (res.unread_count !== undefined) {
+                                updateNavbarBadge(res.unread_count);
+                            }
+                        }
+                    } catch (err) {
+                        btn.disabled = false;
+                    }
+                });
+            });
+
+            // Mark ALL notifications as read via Fetch API
+            const markAllForm = document.getElementById('mark-all-read-form');
+            if (markAllForm) {
+                markAllForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    const btn = document.getElementById('mark-all-read-btn');
+                    btn.disabled = true;
+                    btn.textContent = 'Processing...';
+
+                    try {
+                        const response = await fetch(this.action, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': this.querySelector('input[name="_token"]').value,
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        });
+
+                        const res = await response.json();
+                        if (response.ok && res.success) {
+                            // DOM update: update all notification rows to read
+                            document.querySelectorAll('.notification-item').forEach(itemRow => {
+                                itemRow.style.borderLeft = 'none';
+                                itemRow.classList.add('bg-light', 'bg-opacity-25');
+                                itemRow.classList.remove('bg-white');
+                                const statusBadge = itemRow.querySelector('.status-badge');
+                                if (statusBadge) {
+                                    statusBadge.textContent = 'Read';
+                                    statusBadge.className = 'status-badge badge bg-secondary bg-opacity-25 text-secondary border ms-2';
+                                }
+                            });
+
+                            document.querySelectorAll('.mark-single-read-form').forEach(f => f.remove());
+                            markAllForm.remove();
+                            updateNavbarBadge(0);
+                        } else {
+                            btn.disabled = false;
+                            btn.textContent = 'Mark All as Read';
+                        }
+                    } catch (err) {
+                        btn.disabled = false;
+                        btn.textContent = 'Mark All as Read';
+                    }
+                });
+            }
+        });
+    </script>
 </x-app-layout>
