@@ -36,6 +36,8 @@ class EventFoundationTest extends TestCase
             'title',
             'description',
             'venue',
+            'latitude',
+            'longitude',
             'event_date',
             'registration_deadline',
             'capacity',

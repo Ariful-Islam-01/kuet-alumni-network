@@ -34,11 +34,24 @@
 
                     {{-- Venue & Capacity --}}
                     <div class="row">
-                        <div class="col-md-6 mb-4">
+                        <div class="col-md-6 mb-4 position-relative">
                             <label for="venue" class="form-label text-secondary fw-semibold small text-uppercase">{{ __('Venue') }} <span class="text-danger">*</span></label>
-                            <input type="text" name="venue" id="venue" class="form-control @error('venue') is-invalid @enderror" value="{{ old('venue') }}" placeholder="{{ __('Event venue location') }}" required style="border-radius: 8px;">
+                            <div class="input-group">
+                                <input type="text" name="venue" id="venue" class="form-control @error('venue') is-invalid @enderror" value="{{ old('venue') }}" placeholder="{{ __('Type venue name or search address...') }}" required style="border-radius: 8px 0 0 8px;">
+                                <button type="button" id="search-location-btn" class="btn btn-outline-secondary px-3" style="border-radius: 0 8px 8px 0;" title="{{ __('Search location on OpenStreetMap') }}">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div id="location-suggestions" class="dropdown-menu w-100 shadow-lg border-0 rounded-3 mt-1 p-2 d-none" style="max-height: 250px; overflow-y: auto; z-index: 1050;"></div>
+                            
+                            {{-- Latitude/Longitude handling --}}
+                            <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude') }}">
+                            <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude') }}">
+
                             @error('venue')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -107,4 +120,117 @@
             </div>
         </div>
     </div>
+
+    {{-- OpenStreetMap Nominatim Autocomplete Script --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const venueInput = document.getElementById('venue');
+            const searchBtn = document.getElementById('search-location-btn');
+            const suggestionsBox = document.getElementById('location-suggestions');
+            const latInput = document.getElementById('latitude');
+            const lonInput = document.getElementById('longitude');
+
+            if (!venueInput || !suggestionsBox) return;
+
+            // Debounce helper: delays API execution by 400ms during typing
+            function debounce(func, wait = 400) {
+                let timeout;
+                return function (...args) {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => func.apply(this, args), wait);
+                };
+            }
+
+            /**
+             * Fetch logic: Calls OpenStreetMap Nominatim Search API
+             * Direct integration with https://nominatim.openstreetmap.org/search
+             */
+            async function searchNominatim(query) {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`;
+                const response = await fetch(url, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}`);
+                }
+                return await response.json();
+            }
+
+            /**
+             * Nominatim integration: Handles address search and displays dynamic suggestion list
+             */
+            const triggerSearch = debounce(async () => {
+                const query = venueInput.value.trim();
+                if (query.length < 3) {
+                    suggestionsBox.classList.add('d-none');
+                    suggestionsBox.innerHTML = '';
+                    return;
+                }
+
+                // Display loading state
+                suggestionsBox.innerHTML = '<div class="px-3 py-2 text-muted small"><span class="spinner-border spinner-border-sm me-2" role="status"></span>Searching locations...</div>';
+                suggestionsBox.classList.remove('d-none');
+
+                try {
+                    // Fetch locations from Nominatim Search API
+                    const results = await searchNominatim(query);
+
+                    if (!Array.isArray(results) || results.length === 0) {
+                        // Error handling: "No locations found."
+                        suggestionsBox.innerHTML = '<div class="px-3 py-2 text-warning small fw-semibold">No locations found.</div>';
+                        return;
+                    }
+
+                    // Render dynamic suggestion items
+                    let itemsHtml = '';
+                    results.slice(0, 5).forEach(item => {
+                        itemsHtml += `
+                            <button type="button" class="dropdown-item text-wrap py-2 text-start rounded-2 mb-1 suggestion-item" data-lat="${item.lat}" data-lon="${item.lon}" data-name="${item.display_name}">
+                                <div class="fw-semibold text-dark small">${item.display_name}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Lat: ${item.lat}, Lon: ${item.lon}</div>
+                            </button>
+                        `;
+                    });
+                    suggestionsBox.innerHTML = itemsHtml;
+
+                    /**
+                     * Latitude/Longitude handling: Populate form inputs when a location is selected
+                     */
+                    suggestionsBox.querySelectorAll('.suggestion-item').forEach(btn => {
+                        btn.addEventListener('click', function () {
+                            const name = this.getAttribute('data-name');
+                            const lat = this.getAttribute('data-lat');
+                            const lon = this.getAttribute('data-lon');
+
+                            // Populate Venue, Latitude, and Longitude values
+                            venueInput.value = name;
+                            if (latInput) latInput.value = lat;
+                            if (lonInput) lonInput.value = lon;
+
+                            // Hide suggestions box after selection
+                            suggestionsBox.classList.add('d-none');
+                        });
+                    });
+
+                } catch (error) {
+                    // Error handling: "Unable to search locations."
+                    suggestionsBox.innerHTML = '<div class="px-3 py-2 text-danger small fw-semibold">Unable to search locations.</div>';
+                }
+            }, 400);
+
+            venueInput.addEventListener('input', triggerSearch);
+            if (searchBtn) {
+                searchBtn.addEventListener('click', triggerSearch);
+            }
+
+            // Close suggestions dropdown when clicking outside
+            document.addEventListener('click', function (e) {
+                if (!venueInput.contains(e.target) && !suggestionsBox.contains(e.target) && (!searchBtn || !searchBtn.contains(e.target))) {
+                    suggestionsBox.classList.add('d-none');
+                }
+            });
+        });
+    </script>
 </x-app-layout>

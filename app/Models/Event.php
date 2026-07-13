@@ -41,6 +41,8 @@ class Event extends Model
         'title',
         'description',
         'venue',
+        'latitude',
+        'longitude',
         'event_date',
         'registration_deadline',
         'capacity',
