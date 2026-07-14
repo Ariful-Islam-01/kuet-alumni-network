@@ -506,3 +506,29 @@ The AJAX + Fetch API module has been fully implemented, verified, and documented
 4. **Documentation & Test Suite**:
    - Published complete AJAX documentation at [docs/AJAX.md](file:///e:/xampp/htdocs/kuet-alumni-network/docs/AJAX.md).
    - Implemented `LiveSearchTest.php` and `InteractiveAjaxTest.php`. All 190 automated tests pass successfully.
+
+---
+
+## INT-03 OpenStreetMap Integration Completion Summary
+
+The OpenStreetMap (Nominatim & Leaflet.js) integration module has been fully implemented, verified, and documented.
+
+### Features & Architectural Implementation
+
+1. **Database Schema & Coordinates Storage**:
+   - Migration added `latitude DECIMAL(10,8) NULLABLE` and `longitude DECIMAL(11,8) NULLABLE` columns to the `events` table without modifying existing fields.
+   - `Event` Eloquent model `$fillable` array updated for mass assignment.
+
+2. **Nominatim Address Search & Autocomplete (Commits 1 & 2)**:
+   - Dedicated Address Search input (`#address_search`) sends native Fetch API `GET` requests to `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=QUERY` with 400ms debounce.
+   - Displays up to 5 dropdown suggestions (`#location-suggestions`) using Bootstrap 5 `.show` / `.d-block` classes.
+   - Selecting a suggestion populates `#venue`, `#latitude` (readonly), and `#longitude` (readonly) form fields and updates Leaflet map preview marker positioning.
+
+3. **Leaflet.js Map Integration & Event Details**:
+   - **Create & Edit Map Preview**: Interactive Leaflet preview map (`#event-map-preview`) initialized with OpenStreetMap tile layer (`https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png`). Edit Event loads saved coordinates automatically.
+   - **Event Details Map**: Displays interactive Leaflet map (`#event-details-map`) with venue popup and "Open in OpenStreetMap" direct external link (`https://www.openstreetmap.org/?mlat=LAT&mlon=LON#map=16/LAT/LON`). Displays graceful fallback banner when coordinates are null.
+
+4. **Documentation & Test Suite**:
+   - Published complete OpenStreetMap documentation at [docs/OPENSTREETMAP.md](file:///e:/xampp/htdocs/kuet-alumni-network/docs/OPENSTREETMAP.md).
+   - Implemented `OpenStreetMapTest.php` and `EventMapIntegrationTest.php`. All 196 automated tests pass successfully.
+

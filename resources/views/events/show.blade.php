@@ -125,6 +125,41 @@
                         <div class="p-3 bg-light rounded-3 text-secondary" style="font-size: 0.98rem; line-height: 1.6; white-space: pre-wrap;">{{ $event->description }}</div>
                     </div>
 
+                    {{-- Event Location Map Section --}}
+                    <div class="mb-5">
+                        <h3 class="section-title">{{ __('Event Location Map') }}</h3>
+                        @if($event->latitude && $event->longitude)
+                            <div id="event-details-map" class="rounded-4 border shadow-sm mb-3" style="height: 320px; z-index: 1;"></div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <span class="text-muted small">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: inline-block; vertical-align: -2px;" class="me-1">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    {{ $event->venue }} (Lat: {{ $event->latitude }}, Lon: {{ $event->longitude }})
+                                </span>
+                                @php
+                                    // OpenStreetMap URL generation: Constructs direct OpenStreetMap viewer URL with marker coordinates
+                                    $osmUrl = "https://www.openstreetmap.org/?mlat={$event->latitude}&mlon={$event->longitude}#map=16/{$event->latitude}/{$event->longitude}";
+                                @endphp
+                                <a href="{{ $osmUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm fw-semibold rounded-3">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: inline-block; vertical-align: -2px;" class="me-1">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                    </svg>
+                                    {{ __('Open in OpenStreetMap') }}
+                                </a>
+                            </div>
+                        @else
+                            <div class="alert alert-light border shadow-sm rounded-4 text-center py-4 text-muted mb-0" role="alert">
+                                <svg class="text-secondary opacity-50 mb-2" width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <div class="fw-semibold">{{ __('Location map unavailable.') }}</div>
+                            </div>
+                        @endif
+                    </div>
+
                     {{-- Event Metadata --}}
                     <div class="row mb-4">
                         {{-- Logistical Details --}}
@@ -286,4 +321,37 @@
             }
         });
     </script>
+
+    @if($event->latitude && $event->longitude)
+        {{-- Leaflet CSS & JS CDN Links --}}
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const lat = {{ $event->latitude }};
+                const lon = {{ $event->longitude }};
+                const venueName = @json($event->venue);
+
+                /**
+                 * Leaflet initialization: Initialize detail map instance centered on event coordinates
+                 */
+                const detailsMap = L.map('event-details-map').setView([lat, lon], 16);
+
+                /**
+                 * Map rendering: Attach OpenStreetMap tile layer
+                 */
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(detailsMap);
+
+                /**
+                 * Marker updates: Add marker with venue popup and auto-open popup
+                 */
+                const marker = L.marker([lat, lon]).addTo(detailsMap);
+                marker.bindPopup(`<strong>${venueName}</strong>`).openPopup();
+            });
+        </script>
+    @endif
 </x-app-layout>
