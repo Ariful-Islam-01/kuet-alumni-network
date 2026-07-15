@@ -1,174 +1,488 @@
-{{-- Bootstrap 5 Navigation Header View (Blade Section) --}}
-<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3 shadow-sm">
-    <div class="container">
-        <!-- Logo -->
-        <a class="navbar-brand d-flex align-items-center" href="{{ route('dashboard') }}">
-            <x-application-logo style="height: 36px; width: auto; fill: currentColor;" class="text-dark" />
+{{-- Bootstrap 5 Navigation Header View (Locked Navigation Hierarchy) --}}
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-2 shadow-sm sticky-top">
+    <div class="container-fluid px-lg-4">
+        <!-- Logo & Brand -->
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ auth()->check() ? route('dashboard') : url('/') }}">
+            <x-application-logo style="height: 38px; width: auto;" />
+            <span class="fw-bold text-dark fs-5 tracking-tight mb-0">KUET <span class="text-primary">Alumni</span></span>
         </a>
 
-        <!-- Hamburger for mobile -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <!-- Hamburger for Mobile Toggle -->
+        <button class="navbar-toggler border-0 shadow-none p-2" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbarNav" aria-controls="mainNavbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <!-- Left Side Of Navbar -->
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('dashboard') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('dashboard') }}">
-                        {{ __('Dashboard') }}
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('alumni.index') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('alumni.index') }}">
-                        {{ __('Alumni Directory') }}
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('jobs.index') || request()->routeIs('jobs.show') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('jobs.index') }}">
-                        {{ __('Job Board') }}
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('events.index') || request()->routeIs('events.show') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('events.index') }}">
-                        {{ __('Events') }}
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('knowledge.index') || request()->routeIs('knowledge.show') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('knowledge.index') }}">
-                        {{ __('Knowledge Hub') }}
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('discussions.index') || request()->routeIs('discussions.show') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('discussions.index') }}">
-                        {{ __('Discussions') }}
-                    </a>
-                </li>
-                @auth
+        <div class="collapse navbar-collapse" id="mainNavbarNav">
+            @guest
+                {{-- GUEST NAVIGATION --}}
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('notifications.index') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('notifications.index') }}">
-                            {{ __('Notifications') }}
-                            @php
-                                $unreadCount = auth()->user()->notifications()->where('is_read', false)->count();
-                            @endphp
-                            <span id="unread-notifications-badge" class="badge rounded-pill bg-danger ms-1 {{ $unreadCount > 0 ? '' : 'd-none' }}">
-                                {{ $unreadCount }}
-                            </span>
+                        <a class="nav-link px-3 py-2 fw-medium {{ request()->is('/') ? 'active text-primary fw-semibold' : 'text-secondary' }}" href="{{ url('/') }}">
+                            {{ __('Home') }}
                         </a>
                     </li>
-                    @if(auth()->user()->isStudent())
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('applications.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('applications.my') }}">
-                                {{ __('My Applications') }}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('mentorships.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('mentorships.my') }}">
-                                {{ __('My Mentorships') }}
-                            </a>
-                        </li>
-                    @endif
-                    @if(auth()->user()->isAlumni() && auth()->user()->isVerified())
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('mentorships.incoming') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('mentorships.incoming') }}">
-                                {{ __('Mentorship Requests') }}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('mentorships.mentees') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('mentorships.mentees') }}">
-                                {{ __('Active Mentees') }}
-                            </a>
-                        </li>
-                    @endif
-                    @if((auth()->user()->isAlumni() && auth()->user()->isVerified()) || auth()->user()->isAdmin())
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('events.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('events.my') }}">
-                                {{ __('My Events') }}
-                            </a>
-                        </li>
-                    @endif
-                    @if(auth()->user()->isAdmin())
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.knowledge.index') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('admin.knowledge.index') }}">
-                                {{ __('Manage Knowledge') }}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.discussions.index') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('admin.discussions.index') }}">
-                                {{ __('Manage Discussions') }}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.replies.index') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('admin.replies.index') }}">
-                                {{ __('Manage Replies') }}
-                            </a>
-                        </li>
-                    @endif
-                    @if(auth()->user()->isAlumni() && auth()->user()->isVerified())
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('knowledge.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('knowledge.my') }}">
-                                {{ __('My Knowledge') }}
-                            </a>
-                        </li>
-                    @endif
-                    @if(auth()->user()->isStudent() || (auth()->user()->isAlumni() && auth()->user()->isVerified()))
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('registrations.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('registrations.my') }}">
-                                {{ __('My Registrations') }}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('discussions.my') ? 'active fw-bold text-primary' : 'text-secondary' }}" href="{{ route('discussions.my') }}">
-                                {{ __('My Discussions') }}
-                            </a>
-                        </li>
-                    @endif
-                @endauth
-            </ul>
-
-            <!-- Right Side Of Navbar -->
-            <ul class="navbar-nav ms-auto align-items-lg-center">
-                @auth
-                    <!-- Settings Dropdown -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle fw-semibold text-dark d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            {{ Auth::user()->name }}
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 fw-medium {{ request()->is('about') ? 'active text-primary fw-semibold' : 'text-secondary' }}" href="{{ url('/#about') }}">
+                            {{ __('About') }}
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3 mt-2" aria-labelledby="navbarDropdown" style="background-color: #ffffff; border: 1px solid rgba(0,0,0,0.08);">
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('alumni.*') ? 'active text-primary fw-semibold' : 'text-secondary' }}" href="{{ route('alumni.index') }}">
+                            {{ __('Alumni Directory') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('jobs.*') ? 'active text-primary fw-semibold' : 'text-secondary' }}" href="{{ route('jobs.index') }}">
+                            {{ __('Job Board') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('events.*') ? 'active text-primary fw-semibold' : 'text-secondary' }}" href="{{ route('events.index') }}">
+                            {{ __('Events') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('knowledge.*') ? 'active text-primary fw-semibold' : 'text-secondary' }}" href="{{ route('knowledge.index') }}">
+                            {{ __('Knowledge Hub') }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('discussions.*') ? 'active text-primary fw-semibold' : 'text-secondary' }}" href="{{ route('discussions.index') }}">
+                            {{ __('Discussions') }}
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 ms-auto mt-2 mt-lg-0">
+                    <a href="{{ route('login') }}" class="btn btn-outline-primary px-3 py-1.5 fw-semibold" style="border-radius: 8px;">
+                        {{ __('Login') }}
+                    </a>
+                    @if (Route::has('register'))
+                        <a href="{{ route('register') }}" class="btn btn-primary px-3 py-1.5 fw-semibold" style="border-radius: 8px;">
+                            {{ __('Register') }}
+                        </a>
+                    @endif
+                </div>
+            @else
+                {{-- AUTHENTICATED NAVIGATION --}}
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
+
+                    @if(auth()->user()->isAdmin())
+                        {{-- ================= ADMIN NAVIGATION ================= --}}
+
+                        {{-- Dashboard --}}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('dashboard') || request()->routeIs('admin.dashboard') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="{{ route('dashboard') }}">
+                                {{ __('Dashboard') }}
+                            </a>
+                        </li>
+
+                        {{-- Users Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('alumni.*') || request()->routeIs('admin.verifications.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="adminUsersDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Users') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="adminUsersDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('alumni.index') ? 'active fw-semibold' : '' }}" href="{{ route('alumni.index') }}">
+                                        {{ __('Alumni Directory') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('admin.verifications.*') ? 'active fw-semibold' : '' }}" href="{{ route('admin.verifications.index') }}">
+                                        {{ __('Alumni Verifications') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Career Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('jobs.*') || request()->routeIs('applications.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="adminCareerDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Career') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="adminCareerDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('jobs.index') ? 'active fw-semibold' : '' }}" href="{{ route('jobs.index') }}">
+                                        {{ __('Job Board') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('jobs.create') ? 'active fw-semibold' : '' }}" href="{{ route('jobs.create') }}">
+                                        {{ __('Post a Job') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('jobs.my-jobs') ? 'active fw-semibold' : '' }}" href="{{ route('jobs.my-jobs') }}">
+                                        {{ __('My Job Listings') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Events Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('events.*') || request()->routeIs('registrations.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="adminEventsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Events') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="adminEventsDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('events.index') ? 'active fw-semibold' : '' }}" href="{{ route('events.index') }}">
+                                        {{ __('All Events') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('events.create') ? 'active fw-semibold' : '' }}" href="{{ route('events.create') }}">
+                                        {{ __('Create Event') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('events.my') ? 'active fw-semibold' : '' }}" href="{{ route('events.my') }}">
+                                        {{ __('My Events') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3" href="{{ route('events.my') }}">
+                                        {{ __('Event Participants') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Knowledge Hub Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('knowledge.*') || request()->routeIs('admin.knowledge.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="adminKnowledgeDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Knowledge Hub') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="adminKnowledgeDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('knowledge.index') ? 'active fw-semibold' : '' }}" href="{{ route('knowledge.index') }}">
+                                        {{ __('Knowledge Hub') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('admin.knowledge.index') ? 'active fw-semibold' : '' }}" href="{{ route('admin.knowledge.index') }}">
+                                        {{ __('Manage Knowledge') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Discussions Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('discussions.*') || request()->routeIs('admin.discussions.*') || request()->routeIs('admin.replies.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="adminDiscussionsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Discussions') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="adminDiscussionsDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('discussions.index') ? 'active fw-semibold' : '' }}" href="{{ route('discussions.index') }}">
+                                        {{ __('Discussions') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('admin.discussions.index') ? 'active fw-semibold' : '' }}" href="{{ route('admin.discussions.index') }}">
+                                        {{ __('Manage Discussions') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('admin.replies.index') ? 'active fw-semibold' : '' }}" href="{{ route('admin.replies.index') }}">
+                                        {{ __('Manage Replies') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Notifications --}}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('notifications.index') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="{{ route('notifications.index') }}">
+                                {{ __('Notifications') }}
+                                @php
+                                    $unreadCount = auth()->user()->notifications()->where('is_read', false)->count();
+                                @endphp
+                                <span id="unread-notifications-badge" class="badge rounded-pill bg-danger ms-1 {{ $unreadCount > 0 ? '' : 'd-none' }}">
+                                    {{ $unreadCount }}
+                                </span>
+                            </a>
+                        </li>
+
+                    @elseif(auth()->user()->isAlumni() && auth()->user()->isVerified())
+                        {{-- ================= VERIFIED ALUMNI NAVIGATION ================= --}}
+
+                        {{-- Dashboard --}}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('dashboard') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="{{ route('dashboard') }}">
+                                {{ __('Dashboard') }}
+                            </a>
+                        </li>
+
+                        {{-- Alumni Directory --}}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('alumni.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="{{ route('alumni.index') }}">
+                                {{ __('Alumni Directory') }}
+                            </a>
+                        </li>
+
+                        {{-- Career Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('jobs.*') || request()->routeIs('mentorships.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="alumniCareerDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Career') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="alumniCareerDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('jobs.index') ? 'active fw-semibold' : '' }}" href="{{ route('jobs.index') }}">
+                                        {{ __('Job Board') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('jobs.create') ? 'active fw-semibold' : '' }}" href="{{ route('jobs.create') }}">
+                                        {{ __('Post a Job') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('jobs.my-jobs') ? 'active fw-semibold' : '' }}" href="{{ route('jobs.my-jobs') }}">
+                                        {{ __('My Job Listings') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('mentorships.incoming') ? 'active fw-semibold' : '' }}" href="{{ route('mentorships.incoming') }}">
+                                        {{ __('Mentorship Requests') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('mentorships.mentees') ? 'active fw-semibold' : '' }}" href="{{ route('mentorships.mentees') }}">
+                                        {{ __('Active Mentees') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Events Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('events.*') || request()->routeIs('registrations.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="alumniEventsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Events') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="alumniEventsDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('events.index') ? 'active fw-semibold' : '' }}" href="{{ route('events.index') }}">
+                                        {{ __('All Events') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('events.create') ? 'active fw-semibold' : '' }}" href="{{ route('events.create') }}">
+                                        {{ __('Create Event') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('events.my') ? 'active fw-semibold' : '' }}" href="{{ route('events.my') }}">
+                                        {{ __('My Events') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('registrations.my') ? 'active fw-semibold' : '' }}" href="{{ route('registrations.my') }}">
+                                        {{ __('My Registrations') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Knowledge Hub Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('knowledge.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="alumniKnowledgeDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Knowledge Hub') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="alumniKnowledgeDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('knowledge.index') ? 'active fw-semibold' : '' }}" href="{{ route('knowledge.index') }}">
+                                        {{ __('Knowledge Hub') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('knowledge.my') ? 'active fw-semibold' : '' }}" href="{{ route('knowledge.my') }}">
+                                        {{ __('My Knowledge Articles') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Discussions Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('discussions.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="alumniDiscussionsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Discussions') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="alumniDiscussionsDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('discussions.index') ? 'active fw-semibold' : '' }}" href="{{ route('discussions.index') }}">
+                                        {{ __('Discussions') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('discussions.my') ? 'active fw-semibold' : '' }}" href="{{ route('discussions.my') }}">
+                                        {{ __('My Discussions') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Notifications --}}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('notifications.index') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="{{ route('notifications.index') }}">
+                                {{ __('Notifications') }}
+                                @php
+                                    $unreadCount = auth()->user()->notifications()->where('is_read', false)->count();
+                                @endphp
+                                <span id="unread-notifications-badge" class="badge rounded-pill bg-danger ms-1 {{ $unreadCount > 0 ? '' : 'd-none' }}">
+                                    {{ $unreadCount }}
+                                </span>
+                            </a>
+                        </li>
+
+                    @else
+                        {{-- ================= STUDENT NAVIGATION (OR UNVERIFIED ALUMNI) ================= --}}
+
+                        {{-- Dashboard --}}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('dashboard') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="{{ route('dashboard') }}">
+                                {{ __('Dashboard') }}
+                            </a>
+                        </li>
+
+                        {{-- Alumni Directory --}}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('alumni.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="{{ route('alumni.index') }}">
+                                {{ __('Alumni Directory') }}
+                            </a>
+                        </li>
+
+                        {{-- Career Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('jobs.*') || request()->routeIs('applications.*') || request()->routeIs('mentorships.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="studentCareerDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Career') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="studentCareerDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('jobs.index') ? 'active fw-semibold' : '' }}" href="{{ route('jobs.index') }}">
+                                        {{ __('Job Board') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('applications.my') ? 'active fw-semibold' : '' }}" href="{{ route('applications.my') }}">
+                                        {{ __('My Applications') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('mentorships.my') ? 'active fw-semibold' : '' }}" href="{{ route('mentorships.my') }}">
+                                        {{ __('My Mentorships') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Events Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('events.*') || request()->routeIs('registrations.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="studentEventsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Events') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="studentEventsDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('events.index') ? 'active fw-semibold' : '' }}" href="{{ route('events.index') }}">
+                                        {{ __('All Events') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('registrations.my') ? 'active fw-semibold' : '' }}" href="{{ route('registrations.my') }}">
+                                        {{ __('My Registrations') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Knowledge Hub --}}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('knowledge.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="{{ route('knowledge.index') }}">
+                                {{ __('Knowledge Hub') }}
+                            </a>
+                        </li>
+
+                        {{-- Discussions Dropdown --}}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle px-3 py-2 fw-medium {{ request()->routeIs('discussions.*') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="#" id="studentDiscussionsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Discussions') }}
+                            </a>
+                            <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="studentDiscussionsDropdown">
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('discussions.index') ? 'active fw-semibold' : '' }}" href="{{ route('discussions.index') }}">
+                                        {{ __('Discussions') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 px-3 {{ request()->routeIs('discussions.my') ? 'active fw-semibold' : '' }}" href="{{ route('discussions.my') }}">
+                                        {{ __('My Discussions') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        {{-- Notifications --}}
+                        <li class="nav-item">
+                            <a class="nav-link px-3 py-2 fw-medium {{ request()->routeIs('notifications.index') ? 'active text-primary fw-bold' : 'text-secondary' }}" href="{{ route('notifications.index') }}">
+                                {{ __('Notifications') }}
+                                @php
+                                    $unreadCount = auth()->user()->notifications()->where('is_read', false)->count();
+                                @endphp
+                                <span id="unread-notifications-badge" class="badge rounded-pill bg-danger ms-1 {{ $unreadCount > 0 ? '' : 'd-none' }}">
+                                    {{ $unreadCount }}
+                                </span>
+                            </a>
+                        </li>
+                    @endif
+                </ul>
+
+                {{-- Account Dropdown (User Profile & Logout) --}}
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle fw-semibold text-dark d-flex align-items-center gap-2 py-2 px-3 rounded-3 hover-bg-light" href="#" id="accountDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="avatar-circle bg-primary-subtle text-primary fw-bold rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                            </span>
+                            <span class="d-none d-lg-inline">{{ Auth::user()->name }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="accountDropdown">
+                            <li class="px-3 py-2 border-bottom mb-1 bg-light-subtle">
+                                <div class="fw-semibold text-dark text-truncate" style="max-width: 180px;">{{ Auth::user()->name }}</div>
+                                <div class="text-muted small text-capitalize" style="font-size: 0.75rem;">{{ Auth::user()->role }}</div>
+                            </li>
                             <li>
-                                <a class="dropdown-item py-2" href="{{ route('profile.show') }}">
-                                    <svg class="me-2 text-secondary" width="16" height="16" fill="currentColor" viewBox="0 0 20 20" style="display: inline-block; vertical-align: -2px;">
-                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 {{ request()->routeIs('profile.show') ? 'active' : '' }}" href="{{ route('profile.show') }}">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
-                                    {{ __('Profile') }}
+                                    {{ __('View Profile') }}
                                 </a>
                             </li>
-                            <li><hr class="dropdown-divider" style="opacity: 0.08;"></li>
                             <li>
-                                <!-- Authentication -->
+                                <a class="dropdown-item py-2 px-3 d-flex align-items-center gap-2 {{ request()->routeIs('profile.edit') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    {{ __('Edit Profile') }}
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="dropdown-item py-2 text-danger fw-medium d-flex align-items-center">
-                                        <svg class="me-2 text-danger" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: inline-block; vertical-align: -2px;">
+                                    <button type="submit" class="dropdown-item py-2 px-3 text-danger d-flex align-items-center gap-2 fw-medium">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                         </svg>
-                                        {{ __('Log Out') }}
+                                        {{ __('Logout') }}
                                     </button>
                                 </form>
                             </li>
                         </ul>
                     </li>
-                @else
-                    <li class="nav-item">
-                        <a href="{{ route('login') }}" class="btn btn-outline-primary me-2 px-3 py-1.5 fw-semibold" style="border-radius: 8px;">{{ __('Login') }}</a>
-                    </li>
-                    @if (Route::has('register'))
-                        <li class="nav-item">
-                            <a href="{{ route('register') }}" class="btn btn-primary px-3 py-1.5 fw-semibold" style="border-radius: 8px;">{{ __('Register') }}</a>
-                        </li>
-                    @endif
-                @endauth
-            </ul>
+                </ul>
+            @endguest
         </div>
     </div>
 </nav>
