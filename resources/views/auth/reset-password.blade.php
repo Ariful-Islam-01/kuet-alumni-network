@@ -1,6 +1,9 @@
 {{-- Reset Password View --}}
 <x-guest-layout>
-    <h3 class="text-center mb-4 text-white fw-bold">{{ __('New Password') }}</h3>
+    <div class="text-center mb-4">
+        <h3 class="text-white fw-bold mb-1">{{ __('Set New Password') }}</h3>
+        <p class="text-secondary small">{{ __('Choose a strong new password for your account') }}</p>
+    </div>
 
     {{-- Validation Errors alert block --}}
     @if ($errors->any())
@@ -42,6 +45,7 @@
                    type="password" 
                    name="password" 
                    class="form-control form-control-custom @error('password') is-invalid @enderror" 
+                   placeholder="••••••••"
                    required 
                    autocomplete="new-password">
             @error('password')
@@ -56,6 +60,7 @@
                    type="password" 
                    name="password_confirmation" 
                    class="form-control form-control-custom @error('password_confirmation') is-invalid @enderror" 
+                   placeholder="••••••••"
                    required 
                    autocomplete="new-password">
             @error('password_confirmation')
@@ -64,10 +69,8 @@
         </div>
 
         {{-- Submit Action --}}
-        <div class="text-end">
-            <button type="submit" class="btn btn-custom w-100">
-                {{ __('Reset Password') }}
-            </button>
-        </div>
+        <button type="submit" class="btn btn-custom w-100 py-2.5">
+            {{ __('Reset Password') }}
+        </button>
     </form>
 </x-guest-layout>

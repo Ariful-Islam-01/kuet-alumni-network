@@ -1,9 +1,10 @@
 {{-- Forgot Password View --}}
 <x-guest-layout>
-    <h3 class="text-center mb-3 text-white fw-bold">{{ __('Reset Password') }}</h3>
-
-    <div class="mb-4 text-secondary small text-center">
-        {{ __('Forgot your password? No problem. Just enter your registered email address and we will send you a link to reset it.') }}
+    <div class="text-center mb-3">
+        <h3 class="text-white fw-bold mb-1">{{ __('Reset Password') }}</h3>
+        <p class="text-secondary small">
+            {{ __('Forgot your password? Enter your registered email address and we will send you a password reset link.') }}
+        </p>
     </div>
 
     {{-- Session Status block --}}
@@ -35,6 +36,7 @@
                    name="email" 
                    value="{{ old('email') }}" 
                    class="form-control form-control-custom @error('email') is-invalid @enderror" 
+                   placeholder="name@kuet.ac.bd"
                    required 
                    autofocus>
             @error('email')
@@ -42,15 +44,15 @@
             @enderror
         </div>
 
-        {{-- Action Buttons & Links --}}
-        <div class="d-flex align-items-center justify-content-between">
-            <a class="small link-custom" href="{{ route('login') }}">
-                {{ __('Back to login') }}
-            </a>
+        {{-- Action Buttons --}}
+        <button type="submit" class="btn btn-custom w-100 py-2.5 mb-3">
+            {{ __('Send Reset Link') }}
+        </button>
 
-            <button type="submit" class="btn btn-custom">
-                {{ __('Send Reset Link') }}
-            </button>
+        <div class="text-center pt-2 border-top border-secondary border-opacity-20">
+            <a class="small link-custom fw-semibold" href="{{ route('login') }}">
+                &larr; {{ __('Back to Sign In') }}
+            </a>
         </div>
     </form>
 </x-guest-layout>

@@ -1,12 +1,20 @@
 {{-- Admin Discussions Management Page (Blade Section) --}}
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="fs-4 fw-bold text-dark mb-0">
-            {{ __('Manage Discussions') }}
-        </h1>
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="fs-4 fw-bold text-dark mb-0">
+                    {{ __('Manage Discussions') }}
+                </h1>
+                <p class="text-muted small mb-0">{{ __('Administrative moderation panel for forum topics.') }}</p>
+            </div>
+            <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-brand btn-sm fw-semibold px-3 py-2">
+                &larr; {{ __('Back to Admin Dashboard') }}
+            </a>
+        </div>
     </x-slot>
 
-    <div class="container py-5">
+    <div class="container-fluid px-4 px-lg-5 py-4">
         {{-- Success Banner Alert --}}
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-4 mb-4" role="alert">
@@ -17,12 +25,17 @@
 
         {{-- Empty state check --}}
         @if($discussions->isEmpty())
-            <div class="alert alert-info text-center py-5 border-0 shadow-sm rounded-4" role="alert">
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white" role="alert">
+                <div class="stat-icon mx-auto mb-3" style="width: 56px; height: 56px; background: #f0fdf4; color: #16a34a; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                    <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+                    </svg>
+                </div>
                 <h2 class="h5 fw-bold mb-2 text-dark">{{ __('No community discussions are currently in the system.') }}</h2>
             </div>
         @else
             {{-- Admin Discussions Table --}}
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
@@ -41,13 +54,13 @@
                                 <tr>
                                     <td class="px-4 py-3">
                                         <div class="fw-bold text-dark">
-                                            <a href="{{ route('discussions.show', $disc) }}" class="text-decoration-none text-dark hover-primary">
+                                            <a href="{{ route('discussions.show', $disc) }}" class="text-decoration-none text-dark hover-brand">
                                                 {{ $disc->title }}
                                             </a>
                                         </div>
                                     </td>
                                     <td class="py-3">
-                                        <span class="badge bg-light text-dark border px-2.5 py-1.5 rounded-3">{{ $disc->category }}</span>
+                                        <span class="badge badge-green px-2.5 py-1.5 rounded-3">{{ $disc->category }}</span>
                                     </td>
                                     <td class="py-3">
                                         <div class="small fw-semibold text-dark">{{ $disc->user?->name ?: __('KUET Member') }}</div>
@@ -58,9 +71,9 @@
                                     </td>
                                     <td class="py-3 text-center">
                                         @if($disc->status === 'Open')
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill">{{ __('Open') }}</span>
+                                            <span class="badge badge-blue px-3 py-1.5 rounded-pill">{{ __('Open') }}</span>
                                         @else
-                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-1.5 rounded-pill">{{ __('Closed') }}</span>
+                                            <span class="badge badge-gray px-3 py-1.5 rounded-pill">{{ __('Closed') }}</span>
                                         @endif
                                     </td>
                                     <td class="py-3">
@@ -68,22 +81,19 @@
                                     </td>
                                     <td class="px-4 py-3 text-end">
                                         <div class="d-inline-flex gap-2 align-items-center">
-                                            {{-- Toggle Status form --}}
                                             <form action="{{ route('admin.discussions.status', $disc) }}" method="POST" class="d-inline">
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status" value="{{ $disc->status === 'Open' ? 'Closed' : 'Open' }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-secondary fw-semibold">
+                                                <button type="submit" class="btn btn-sm btn-light border text-dark fw-semibold">
                                                     {{ $disc->status === 'Open' ? __('Close') : __('Open') }}
                                                 </button>
                                             </form>
 
-                                            {{-- Edit --}}
-                                            <a href="{{ route('admin.discussions.edit', $disc) }}" class="btn btn-sm btn-outline-primary fw-semibold">
+                                            <a href="{{ route('admin.discussions.edit', $disc) }}" class="btn btn-sm btn-outline-brand fw-semibold">
                                                 {{ __('Edit') }}
                                             </a>
 
-                                            {{-- Delete --}}
                                             <form action="{{ route('discussions.destroy', $disc) }}" method="POST" onsubmit="return confirm('{{ __('Are you sure you want to delete this discussion?') }}');" class="d-inline">
                                                 @csrf
                                                 @method('DELETE')

@@ -1,10 +1,10 @@
 {{-- Bootstrap 5 Navigation Header View (Locked Navigation Hierarchy) --}}
-<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-2 shadow-sm sticky-top">
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top" style="box-shadow:0 1px 4px rgba(0,0,0,.06); padding-top:.6rem; padding-bottom:.6rem;">
     <div class="container-fluid px-lg-4">
         <!-- Logo & Brand -->
         <a class="navbar-brand d-flex align-items-center gap-2" href="{{ auth()->check() ? route('dashboard') : url('/') }}">
-            <x-application-logo style="height: 38px; width: auto;" />
-            <span class="fw-bold text-dark fs-5 tracking-tight mb-0">KUET <span class="text-primary">Alumni</span></span>
+            <x-application-logo style="height: 36px; width: auto;" />
+            <span class="fw-bold fs-6 mb-0" style="color:#0f172a; letter-spacing:-.01em;">KUET <span style="color:#16a34a;">Alumni</span></span>
         </a>
 
         <!-- Hamburger for Mobile Toggle -->
@@ -54,11 +54,11 @@
                 </ul>
 
                 <div class="d-flex align-items-center gap-2 ms-auto mt-2 mt-lg-0">
-                    <a href="{{ route('login') }}" class="btn btn-outline-primary px-3 py-1.5 fw-semibold" style="border-radius: 8px;">
+                    <a href="{{ route('login') }}" class="btn btn-sm fw-semibold px-3" style="border:1.5px solid #16a34a; color:#16a34a; border-radius:8px; transition:all .2s;" onmouseover="this.style.background='#16a34a';this.style.color='#fff';" onmouseout="this.style.background='';this.style.color='#16a34a';">
                         {{ __('Login') }}
                     </a>
                     @if (Route::has('register'))
-                        <a href="{{ route('register') }}" class="btn btn-primary px-3 py-1.5 fw-semibold" style="border-radius: 8px;">
+                        <a href="{{ route('register') }}" class="btn btn-sm fw-semibold px-3 text-white" style="background:#16a34a; border-color:#16a34a; border-radius:8px; transition:all .2s;" onmouseover="this.style.background='#15803d';" onmouseout="this.style.background='#16a34a';">
                             {{ __('Register') }}
                         </a>
                     @endif
@@ -440,11 +440,11 @@
                 {{-- Account Dropdown (User Profile & Logout) --}}
                 <ul class="navbar-nav ms-auto align-items-lg-center">
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle fw-semibold text-dark d-flex align-items-center gap-2 py-2 px-3 rounded-3 hover-bg-light" href="#" id="accountDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="avatar-circle bg-primary-subtle text-primary fw-bold rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                        <a class="nav-link dropdown-toggle fw-semibold d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="#" id="accountDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color:#0f172a;">
+                            <span class="avatar-circle fw-bold rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:32px; height:32px; font-size:.82rem; background:#dcfce7; color:#16a34a;">
                                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                             </span>
-                            <span class="d-none d-lg-inline">{{ Auth::user()->name }}</span>
+                            <span class="d-none d-lg-inline" style="font-size:.875rem;">{{ Auth::user()->name }}</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3 py-2 mt-1" aria-labelledby="accountDropdown">
                             <li class="px-3 py-2 border-bottom mb-1 bg-light-subtle">
@@ -486,3 +486,26 @@
         </div>
     </div>
 </nav>
+
+<style>
+    /* Nav-link base */
+    .navbar .nav-link {
+        font-size: .875rem;
+        font-weight: 500;
+        color: #475569;
+        padding: .4rem .65rem !important;
+        border-radius: 6px;
+        transition: color .15s, background .15s;
+    }
+    .navbar .nav-link:hover { color: #16a34a; background: #f0fdf4; }
+    .navbar .nav-link.active,
+    .navbar .nav-link.text-primary,
+    .navbar .nav-link.fw-bold.text-primary { color: #16a34a !important; font-weight: 600; }
+
+    /* Dropdown items */
+    .navbar .dropdown-item { font-size: .875rem; color: #374151; }
+    .navbar .dropdown-item:hover,
+    .navbar .dropdown-item:focus { background: #f0fdf4; color: #16a34a; }
+    .navbar .dropdown-item.active,
+    .navbar .dropdown-item.fw-semibold { color: #16a34a; background: #f0fdf4; }
+</style>

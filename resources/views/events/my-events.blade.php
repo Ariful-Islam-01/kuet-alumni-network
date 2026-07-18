@@ -2,10 +2,13 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="d-flex justify-content-between align-items-center">
-            <h1 class="fs-4 fw-bold text-dark mb-0">
-                {{ __('My Events') }}
-            </h1>
-            <a href="{{ route('events.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2 fw-semibold px-4 py-2" style="border-radius: 10px;">
+            <div>
+                <h1 class="fs-4 fw-bold text-dark mb-0">
+                    {{ __('My Events') }}
+                </h1>
+                <p class="text-muted small mb-0">{{ __('Manage events you have organized.') }}</p>
+            </div>
+            <a href="{{ route('events.create') }}" class="btn btn-brand d-inline-flex align-items-center gap-2 fw-semibold px-4 py-2" style="border-radius: 10px;">
                 <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -14,7 +17,7 @@
         </div>
     </x-slot>
 
-    <div class="container py-5">
+    <div class="container-fluid px-4 px-lg-5 py-4">
         {{-- Success Banner Alert --}}
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-4 mb-4" role="alert">
@@ -25,16 +28,18 @@
 
         {{-- Empty organizer events check --}}
         @if($events->isEmpty())
-            <div class="alert alert-info text-center py-5 border-0 shadow-sm rounded-4" role="alert">
-                <svg class="text-info mb-3" width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                </svg>
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white" role="alert">
+                <div class="stat-icon mx-auto mb-3" style="width: 56px; height: 56px; background: #f0fdf4; color: #16a34a; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                    <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    </svg>
+                </div>
                 <h2 class="h5 fw-bold mb-2 text-dark">{{ __('You have not created any events yet.') }}</h2>
                 <p class="text-muted mb-0 small">{{ __('Click the "Create Event" button above to publish your first event listing.') }}</p>
             </div>
         @else
             {{-- Events Table --}}
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
@@ -60,32 +65,32 @@
                                         <div class="text-secondary small">{{ $event->event_date->format('M d, Y @ h:i A') }}</div>
                                     </td>
                                     <td class="py-3 text-center">
-                                        <span class="badge bg-light text-dark border px-2.5 py-1.5 rounded-3">{{ $event->capacity }}</span>
+                                        <span class="badge badge-gray px-2.5 py-1.5 rounded-3">{{ $event->capacity }}</span>
                                     </td>
                                     <td class="py-3 text-center">
                                         @if($event->status === 'Upcoming')
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill">{{ __('Upcoming') }}</span>
+                                            <span class="badge badge-green px-3 py-1.5 rounded-pill">{{ __('Upcoming') }}</span>
                                         @elseif($event->status === 'Completed')
-                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-1.5 rounded-pill">{{ __('Completed') }}</span>
+                                            <span class="badge badge-gray px-3 py-1.5 rounded-pill">{{ __('Completed') }}</span>
                                         @else
-                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1.5 rounded-pill">{{ __('Cancelled') }}</span>
+                                            <span class="badge badge-red px-3 py-1.5 rounded-pill">{{ __('Cancelled') }}</span>
                                         @endif
                                     </td>
                                     <td class="px-4 py-3 text-end">
                                         <div class="d-inline-flex gap-2">
-                                            <a href="{{ route('events.show', $event) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('View event details') }}">
+                                            <a href="{{ route('events.show', $event) }}" class="btn btn-sm btn-light border text-dark fw-semibold" title="{{ __('View event details') }}">
                                                 {{ __('View') }}
                                             </a>
-                                            <a href="{{ route('events.participants', $event) }}" class="btn btn-sm btn-outline-info" title="{{ __('Manage participants') }}">
+                                            <a href="{{ route('events.participants', $event) }}" class="btn btn-sm btn-outline-brand fw-semibold" title="{{ __('Manage participants') }}">
                                                 {{ __('Participants') }}
                                             </a>
-                                            <a href="{{ route('events.edit', $event) }}" class="btn btn-sm btn-outline-primary" title="{{ __('Edit event details') }}">
+                                            <a href="{{ route('events.edit', $event) }}" class="btn btn-sm btn-light border text-dark fw-semibold" title="{{ __('Edit event details') }}">
                                                 {{ __('Edit') }}
                                             </a>
                                             <form action="{{ route('events.destroy', $event) }}" method="POST" onsubmit="return confirm('{{ __('Are you sure you want to delete this event?') }}');">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('Delete event') }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold" title="{{ __('Delete event') }}">
                                                     {{ __('Delete') }}
                                                 </button>
                                             </form>
